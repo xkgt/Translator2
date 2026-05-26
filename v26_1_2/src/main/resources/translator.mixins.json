@@ -1,0 +1,27 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "kgg.translator.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "fnsMixinTooltip",
+    "chat.ftyMixin",
+    "screen.fuuMixin",
+    "world.grpMixin",
+    "world.dwlMixin",
+    "world.TextDisplayEntityMixin"
+  ],
+  "client": [
+    "fnsMixinScreenText",
+    "hud.foeMixin",
+    "chat.fogMixin",
+    "hud.fsuMixin",
+    "hud.fnrForScoreboardMixin",
+    "hud.fnrForTitleMixin",
+    "screen.fuvMixin",
+    "world.gokMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

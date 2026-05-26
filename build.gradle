@@ -1,0 +1,39 @@
+plugins {
+    id 'java'
+}
+
+group = 'kgg'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+subprojects {
+    apply plugin: 'java'
+
+    repositories {
+        mavenCentral()
+        maven { url "https://maven.terraformersmc.com/" }
+        maven { url "https://maven.shedaniel.me/" }
+        maven { url "https://maven.terraformersmc.com/releases/" }
+    }
+    
+    if (it.name != 'core') {
+        dependencies {
+            // 只依赖core编译后的代码，不传递core的Minecraft/Fabric依赖
+            implementation project(path: ':core', configuration: 'default')
+        }
+
+        // 配置remapJar打包core的代码和资源
+        // remapJar由fabric-loom插件提供，通过tasks.matching延迟配置避免任务不存在时报错
+        tasks.matching { it.name == 'remapJar' }.configureEach {
+            // 确保core先编译完成
+            dependsOn project(':core').tasks.named('classes')
+            // 将core的编译产物（classes + resources）合并到当前子项目的jar中
+            // core使用compileOnly依赖Minecraft，其classes为intermediary命名空间，
+            // 与当前子项目一致，remapJar会统一将intermediary→named完成映射
+            from(project(':core').sourceSets.main.output)
+        }
+    }
+}

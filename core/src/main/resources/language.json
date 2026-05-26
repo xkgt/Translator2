@@ -1,0 +1,26 @@
+{
+  "default": {
+    "auto": "auto",
+    "zh_cn": "zh",
+    "en_us": "en",
+    "jp": "jp",
+    "kr": "kor",
+    "fr": "fra",
+    "de": "de",
+    "ru": "ru",
+    "pt": "pt"
+  },
+  "regex": {
+    "zh_cn": "[\\u4e00-\\u9fa5]",
+    "en_us": "^[a-zA-Z0-9\\s\\W_]+$"
+  },
+  "translator": {
+    "百度翻译": {
+    },
+    "有道翻译": {
+      "auto": "auto",
+      "zh_cn": "zh-CHS",
+      "en_us": "en"
+    }
+  }
+}

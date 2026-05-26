@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "translator",
+  "version": "${version}",
+
+  "name": "Translator",
+  "description": "",
+  "authors": [],
+  "contact": {},
+
+  "license": "MIT",
+  "icon": "assets/translator/icon.png",
+
+  "environment": "client",
+  "entrypoints": {
+    "client": ["kgg.translator.client.TranslatorClient"],
+    "main": ["kgg.translator.Translator"]
+  },
+
+  "mixins": [
+    "translator.mixins.json"
+  ],
+
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}
