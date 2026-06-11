@@ -2,7 +2,7 @@ package kgg.translator.handler;
 
 import kgg.translator.TranslateService;
 import kgg.translator.util.TextUtil;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 
 import java.util.function.Consumer;
 
@@ -16,7 +16,7 @@ public class TranslateHelper {
      * 同步翻译入口（无回调）。
      * 立即返回：缓存命中→翻译结果，否则→原文（异步翻译中）。
      */
-    public static Text translateNoWait(Text text, String source) {
+    public static Component translateNoWait(Component text, String source) {
         return translateNoWait(text, null, source);
     }
 
@@ -24,7 +24,7 @@ public class TranslateHelper {
      * 同步翻译入口（带回调）。
      * 立即返回 Text，翻译完成后通过 callback 通知调用方刷新。
      */
-    public static Text translateNoWait(Text text, Consumer<Text> callback, String source) {
+    public static Component translateNoWait(Component text, Consumer<Component> callback, String source) {
         String original = TextUtil.getString(text);
         if (TranslateService.notTranslatable(original)) {
             return text;
@@ -32,13 +32,13 @@ public class TranslateHelper {
 
         String result = TranslateService.translateImmediately(original, source, translated -> {
             if (callback != null) {
-                callback.accept(Text.literal(translated).fillStyle(text.getStyle()));
+                callback.accept(Component.literal(translated).fillStyle(text.getStyle()));
             }
         });
 
         if (result.equals(original)) {
             return text;
         }
-        return Text.literal(result).fillStyle(text.getStyle());
+        return Component.literal(result).fillStyle(text.getStyle());
     }
 }

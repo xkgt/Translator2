@@ -2,7 +2,7 @@ package kgg.translator.screen;
 
 import kgg.translator.TranslatorConfig;
 import kgg.translator.event.OptionsScreenAddBodyEvent;
-import kgg.translator.option.Options;
+import kgg.translator.TranslateOptions;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.option.GameOptionsScreen;
 import net.minecraft.text.Text;
@@ -15,12 +15,12 @@ public class OptionsScreen extends GameOptionsScreen {
     @Override
     protected void addOptions() {
         this.body.addAll(
-                Options.autoChat, Options.chatTip,
-                Options.autoTooltip, Options.autoScoreboard,
-                Options.autoBossBar, Options.autoTitle,
-                Options.autoSign, Options.signCombine,
-                Options.autoEntityName, Options.distance,
-                Options.autoPlayerName
+                TranslateOptions.autoChat, TranslateOptions.chatTip,
+                TranslateOptions.autoTooltip, TranslateOptions.autoScoreboard,
+                TranslateOptions.autoBossBar, TranslateOptions.autoTitle,
+                TranslateOptions.autoSign, TranslateOptions.signCombine,
+                TranslateOptions.autoEntityName, TranslateOptions.distance,
+                TranslateOptions.autoPlayerName
         );
         OptionsScreenAddBodyEvent.EVENT.invoker().add(this.body);
     }

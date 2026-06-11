@@ -47,7 +47,8 @@ public abstract class BookEditScreenMixin extends Screen {
                     try {
                         translateText = TranslateService.translate(pages.get(currentPage), Source.BOOK).join();
                     } catch (Exception e) {
-                        translateText = e.getMessage();
+                        Throwable cause = e.getCause() != null ? e.getCause() : e;
+                        translateText = cause.getMessage();
                     }
                 });
             }

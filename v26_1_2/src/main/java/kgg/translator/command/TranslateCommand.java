@@ -9,12 +9,12 @@ import kgg.translator.exception.TranslateException;
 import kgg.translator.translator.Source;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.text.ClickEvent;
-import net.minecraft.text.HoverEvent;
-import net.minecraft.text.Style;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -37,17 +37,17 @@ public class TranslateCommand {
 
     private static void translate(CommandContext<FabricClientCommandSource> context, String text) {
         TranslateService.translate(text, Source.CHAT).thenAccept(result -> {
-            Text message = Text.literal("[结果] " +result).setStyle(Style.EMPTY
+            Component message = Component.literal("[结果] " +result).setStyle(Style.EMPTY
                     .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, result))
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.literal("点击复制"))));
-            MinecraftClient.getInstance().execute(() -> {
+                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("点击复制"))));
+            Minecraft.getInstance().execute(() -> {
                 try {
                     context.getSource().sendFeedback(message);
                 } catch (Exception ignore) {}
             });
         }).exceptionally(throwable -> {
-            Text message = Text.literal("[错误] " + throwable.getMessage()).formatted(Formatting.RED);
-            MinecraftClient.getInstance().execute(() -> {
+            Component message = Component.literal("[错误] " + throwable.getMessage()).formatted(ChatFormatting.RED);
+            Minecraft.getInstance().execute(() -> {
                 try {
                     context.getSource().sendError(message);
                 } catch (Exception ignore) {}

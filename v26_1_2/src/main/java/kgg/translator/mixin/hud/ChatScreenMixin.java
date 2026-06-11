@@ -1,10 +1,10 @@
 package kgg.translator.mixin.hud;
 
 import kgg.translator.handler.ChatHandler;
-import net.minecraft.client.gui.screen.ChatScreen;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,10 +13,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ChatScreen.class)
-public abstract class ChatScreenMixin extends Screen {
-    @Shadow protected TextFieldWidget chatField;
+public abstract class ChatScreenMixin extends ChatScreen {
+    @Shadow protected EditBox input;
 
-    @Shadow public abstract void sendMessage(String chatText, boolean addToHistory);
+    @Shadow public abstract void handleChatInput(String chatText, boolean addToHistory);
 
     @Inject(method = "init", at = @At(value = "HEAD"))
     public void init(CallbackInfo ci) {
@@ -24,7 +24,7 @@ public abstract class ChatScreenMixin extends Screen {
     }
 
 
-    protected ChatScreenMixin(Text title) {
+    protected ChatScreenMixin(Component title) {
         super(title);
     }
 

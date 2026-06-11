@@ -9,6 +9,5 @@ public class Source {
     public static final String TITLE = "title";
     public static final String CHAT = "chat";
     public static final String TOOLTIP = "tooltip";
-    public static final String UNKNOWN = "unknown";
     public static final String BOOK = "book";
 }

@@ -4,12 +4,12 @@ import kgg.translator.handler.TranslateHelper;
 import kgg.translator.handler.SignHelper;
 import kgg.translator.option.Options;
 import kgg.translator.translator.Source;
-import net.minecraft.block.entity.SignText;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.ingame.AbstractSignEditScreen;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.OrderedText;
-import net.minecraft.text.Text;
+import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
@@ -21,9 +21,9 @@ import java.util.function.Function;
 
 @Mixin(SignText.class)
 public abstract class SignTextMixin {
-    @Shadow @Nullable public OrderedText[] orderedMessages;
-    @Shadow private boolean filtered;
-    @Shadow public abstract Text getMessage(int line, boolean filtered);
+    @Shadow @Nullable public FormattedCharSequence[] renderMessages;
+    @Shadow private boolean renderMessagedFiltered;
+    @Shadow public abstract SignText getMessage(int line, boolean filtered);
 
     @Unique
     private boolean autoSign = false;
@@ -40,13 +40,13 @@ public abstract class SignTextMixin {
      * 按照原本的getOrderedMessages的逻辑，只有在文本发生变更时才更改orderedMessages
      */
     @Overwrite
-    public OrderedText[] getOrderedMessages(boolean filtered, Function<Text, OrderedText> messageOrderer) {
+    public FormattedCharSequence[] getRenderMessages(boolean filtered, Function<SignText, FormattedCharSequence> messageOrderer) {
         updateFlags();
 
-        if (orderedMessages == null || filtered!= this.filtered) {
-            this.filtered = filtered;
-            orderedMessages = new OrderedText[4];
-            if (autoSign && !(MinecraftClient.getInstance().currentScreen instanceof AbstractSignEditScreen) && translate) {
+        if (renderMessages == null || filtered!= this.renderMessagedFiltered) {
+            this.renderMessagedFiltered = filtered;
+            renderMessages = new OrderedText[4];
+            if (autoSign && !(Minecraft.getInstance().currentScreen instanceof AbstractSignEditScreen) && translate) {
                 if (signCombine) {
                     handleCombinedTranslation();
                 } else {
@@ -54,12 +54,12 @@ public abstract class SignTextMixin {
                 }
             } else {
                 for (int i = 0; i < 4; ++i) {
-                    Text message = getMessage(i, filtered);
-                    orderedMessages[i] = messageOrderer.apply(message);
+                    SignText message = getMessage(i, filtered);
+                    renderMessages[i] = messageOrderer.apply(message);
                 }
             }
         }
-        return orderedMessages;
+        return renderMessages;
     }
 
     @Unique
@@ -72,24 +72,24 @@ public abstract class SignTextMixin {
         }
         if (updated) {
             updated = false;
-            orderedMessages = null;
+            renderMessages = null;
         }
     }
 
     @Unique
     private void handleCombinedTranslation() {
-        MutableText text = getMessage(0, filtered).copy();
+        MutableComponent text = getMessage(0, renderMessagedFiltered).copy();
         for (int i = 1; i < 4; ++i) {
-            text.append(getMessage(i, filtered));
+            text.append(getMessage(i, renderMessagedFiltered));
         }
-        Text combinedMessage = TranslateHelper.translateNoWait(text, t -> updated = true, Source.SIGN);
+        SignText combinedMessage = TranslateHelper.translateNoWait(text, t -> updated = true, Source.SIGN);
 
-        List<OrderedText> list = MinecraftClient.getInstance().textRenderer.wrapLines(combinedMessage, SignHelper.lineWidth);
+        List<FormattedCharSequence> list = Minecraft.getInstance().textRenderer.wrapLines(combinedMessage, SignHelper.lineWidth);
         for (int i = 0; i < 4; ++i) {
             if (i < list.size()) {
-                orderedMessages[i] = list.get(i);
+                renderMessages[i] = list.get(i);
             } else {
-                orderedMessages[i] = OrderedText.empty();
+                renderMessages[i] = FormattedCharSequence.empty();
             }
         }
     }
@@ -97,9 +97,9 @@ public abstract class SignTextMixin {
     @Unique
     private void handleLineByLineTranslation() {
         for (int i = 0; i < 4; ++i) {
-            Text message = getMessage(i, filtered);
+            SignText message = getMessage(i, renderMessagedFiltered);
             message = TranslateHelper.translateNoWait(message, t -> updated = true, Source.SIGN);
-            orderedMessages[i] = message.asOrderedText();
+            renderMessages[i] = message.asOrderedText();
         }
     }
 }

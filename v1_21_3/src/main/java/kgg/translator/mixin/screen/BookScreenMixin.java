@@ -48,7 +48,8 @@ public class BookScreenMixin extends Screen {
 
                     translateText = TranslateService.translate(sb.toString(), Source.BOOK).join();
                 } catch (Exception e) {
-                    translateText = e.getMessage();
+                    Throwable cause = e.getCause() != null ? e.getCause() : e;
+                    translateText = cause.getMessage();
                 }
             });
         }).dimensions(this.width / 2 + 2 - (98 / 2), 196 + 20 + 4, 98, 20).build());

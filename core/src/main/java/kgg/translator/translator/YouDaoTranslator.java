@@ -22,7 +22,7 @@ public class YouDaoTranslator extends Translator {
 
     private String appId = "";
     private String appKey = "";
-    private int qps = 1;
+    private int qps = 10;
 
     @Override
     public String getName() {
@@ -51,13 +51,14 @@ public class YouDaoTranslator extends Translator {
     @Override
     public void readConfig(JsonObject object) {
         super.readConfig(object);
-        this.appId = object.get("appId").getAsString();
-        this.appKey = object.get("appKey").getAsString();
-        this.qps = object.get("qps").getAsInt();
+        if (object.has("appId")) this.appId = object.get("appId").getAsString();
+        if (object.has("appKey")) this.appKey = object.get("appKey").getAsString();
+        if (object.has("qps")) this.qps = object.get("qps").getAsInt();
     }
 
     @Override
     public void writeConfig(JsonObject object) {
+        super.writeConfig(object);
         object.addProperty("appId", appId);
         object.addProperty("appKey", appKey);
         object.addProperty("qps", qps);

@@ -3,13 +3,13 @@ package kgg.translator.screen;
 import kgg.translator.TranslatorConfig;
 import kgg.translator.event.OptionsScreenAddBodyEvent;
 import kgg.translator.option.Options;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.option.GameOptionsScreen;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.options.OptionsSubScreen;
+import net.minecraft.network.chat.Component;
 
-public class OptionsScreen extends GameOptionsScreen {
+public class OptionsScreen extends OptionsSubScreen {
     public OptionsScreen() {
-        super(null, MinecraftClient.getInstance().options, Text.translatable("translator.optionscreen.title"));
+        super(null, Minecraft.getInstance().options, Component.translatable("translator.optionscreen.title"));
     }
 
     @Override

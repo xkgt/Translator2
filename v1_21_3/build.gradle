@@ -38,7 +38,7 @@ loom {
     accessWidenerPath = file("src/main/resources/translator.accesswidener")
 
 }
-
+loom.log4jConfigs.from "log4j2.xml"
 processResources {
     inputs.property "version", project.version
     inputs.property "minecraft_version", project.minecraft_version

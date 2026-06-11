@@ -4,11 +4,11 @@ import kgg.translator.TranslateService;
 import kgg.translator.exception.TranslateException;
 import kgg.translator.translator.Source;
 import kgg.translator.util.TextUtil;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.tooltip.TooltipComponent;
-import net.minecraft.text.OrderedText;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.network.chat.Component;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -25,16 +25,16 @@ public class TooltipHandler {
         TRANSLATED
     }
     private static State state = State.NONE;
-    private static OrderedText[] translatedOrderedText;
-    public static final List<TooltipComponent> TRANSLATING_TOOLTIP = List.of(TooltipComponent.of(Text.literal("...").asOrderedText()));
-    private static List<Text> lastText;
+    private static FormattedCharSequence[] translatedOrderedText;
+    public static final List<ClientTooltipComponent> TRANSLATING_TOOLTIP = List.of(ClientTooltipComponent.of(Component.literal("...").getVisualOrderText()));
+    private static List<FormattedCharSequence> lastText;
     private static long time = 0;
 
     public static State getState() {
         return state;
     }
 
-    public static void handle(DrawContext drawContext, List<Text> text, int mouseX, int mouseY, float delayTime) {
+    public static void handle(GuiGraphics drawContext, List<Component> text, int mouseX, int mouseY, float delayTime) {
         if (!text.equals(lastText)) {  // 文本改变，重置状态
             resetState(text);
             return;
@@ -50,13 +50,13 @@ public class TooltipHandler {
         }
     }
 
-    private static void resetState(List<Text> text) {
+    private static void resetState(List<Component> text) {
         time = System.currentTimeMillis();
         lastText = text;
         state = State.NONE;
     }
 
-    private static void startTranslation(List<Text> texts) {
+    private static void startTranslation(List<Component> texts) {
         // 拼接文本，一次翻译
         StringJoiner joiner = new StringJoiner("\n");
         texts.forEach(text -> joiner.add(TextUtil.getString(text)));
@@ -68,7 +68,7 @@ public class TooltipHandler {
                 result = "翻译失败";
             }
             String[] translatedLines = result.split("\n");
-            translatedOrderedText =  new OrderedText[translatedLines.length];
+            translatedOrderedText =  new FormattedCharSequence[translatedLines.length];
             // 如果输入行数等于翻译行数，则复制样式，否则不复制
             if (translatedLines.length == texts.size()) {
                 for (int i = 0; i < translatedLines.length; i++) {
@@ -76,7 +76,7 @@ public class TooltipHandler {
                 }
             } else {
                 for (int i = 0; i < translatedLines.length; i++) {
-                    translatedOrderedText[i] = Text.literal(translatedLines[i]).asOrderedText();
+                    translatedOrderedText[i] = Component.literal(translatedLines[i]).getVisualOrderText();
                 }
             }
             state = State.TRANSLATED;
@@ -111,10 +111,10 @@ public class TooltipHandler {
 //        });
     }
 
-    public static OrderedText[] getTranslatedOrderedText() {
+    public static FormattedCharSequence[] getTranslatedOrderedText() {
         return translatedOrderedText;
     }
 
-    public record SidebarEntry(Text name, Text score, int scoreWidth) {
+    public record SidebarEntry(FormattedCharSequence name, FormattedCharSequence score, int scoreWidth) {
     }
 }

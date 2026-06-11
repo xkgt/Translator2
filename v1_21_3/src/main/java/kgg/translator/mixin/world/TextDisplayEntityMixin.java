@@ -1,7 +1,7 @@
 package kgg.translator.mixin.world;
 
 import kgg.translator.handler.TranslateHelper;
-import kgg.translator.option.Options;
+import kgg.translator.TranslateOptions;
 import kgg.translator.translator.Source;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.DisplayEntity;
@@ -19,6 +19,8 @@ public abstract class TextDisplayEntityMixin extends DisplayEntity {
     @Unique
     private boolean translated = false;
     @Unique
+    private boolean inRange = false;
+    @Unique
     private boolean updated = false;
 
     public TextDisplayEntityMixin(EntityType<?> entityType, World world) {
@@ -27,8 +29,12 @@ public abstract class TextDisplayEntityMixin extends DisplayEntity {
 
     @ModifyVariable(method = "splitLines", at = @At("HEAD"), ordinal = 0, argsOnly = true)
     public TextDisplayEntity.LineSplitter getLineSplitter(TextDisplayEntity.LineSplitter splitter) {
-        if (translated != Options.autoEntityName.getValue()) {
-            translated = Options.autoEntityName.getValue();
+        if (translated != TranslateOptions.autoEntityName.getValue()) {
+            translated = TranslateOptions.autoEntityName.getValue();
+            updated = true;
+        }
+        if (TranslateOptions.inRange(getPos())) {
+            inRange = TranslateOptions.inRange(getPos());
             updated = true;
         }
 
@@ -38,7 +44,7 @@ public abstract class TextDisplayEntityMixin extends DisplayEntity {
         }
 
         return (text, w) -> {
-            if (translated && Options.inRange(getPos())){
+            if (translated && inRange){
                 text = TranslateHelper.translateNoWait(text, t -> {
                     updated = true;
                 }, Source.ENTITY_NAME);

@@ -3,8 +3,8 @@ package kgg.translator.option;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.reflect.TypeToken;
-import net.minecraft.client.option.SimpleOption;
-import net.minecraft.text.Text;
+import net.minecraft.client.OptionInstance;
+import net.minecraft.network.chat.Component;
 
 import java.lang.reflect.Type;
 import java.util.HashMap;
@@ -12,9 +12,9 @@ import java.util.Map;
 
 public class OptionRegistry {
     private static final Gson gson = new Gson();
-    public static final Map<String, SimpleOption<?>> options = new HashMap<>();
+    public static final Map<String, OptionInstance<?>> options = new HashMap<>();
 
-    public static <T> void readJsonElement(SimpleOption<T> option, JsonElement element) {
+    public static <T> void readJsonElement(OptionInstance<T> option, JsonElement element) {
         Type type = new TypeToken<T>(){}.getType();
         Object value = gson.fromJson(element, type);
 
@@ -25,50 +25,50 @@ public class OptionRegistry {
         option.setValue((T) value);
     }
 
-    public static JsonElement createJsonElement(SimpleOption<?> option) {
+    public static JsonElement createJsonElement(OptionInstance<?> option) {
         return gson.toJsonTree(option.getValue());
     }
 
-    public static <T> SimpleOption<T> register(String name, SimpleOption<T> option){
+    public static <T> OptionInstance<T> register(String name, OptionInstance<T> option){
         options.put(name, option);
         return option;
     }
 
-    public static SimpleOption<Boolean> registerBool(String name, boolean defaultValue) {
-        return register(name, SimpleOption.ofBoolean(
+    public static OptionInstance<Boolean> registerBool(String name, boolean defaultValue) {
+        return register(name, OptionInstance.ofBoolean(
                 "translator.option." + name,
-                SimpleOption.emptyTooltip(),
+                OptionInstance.emptyTooltip(),
                 defaultValue,
                 v -> {}
         ));
     }
 
-    public static SimpleOption<Integer> registerInt(String name, int defaultValue, int minValue, int maxValue) {
+    public static OptionInstance<Integer> registerInt(String name, int defaultValue, int minValue, int maxValue) {
         return register(name, new SimpleOption<>(
                 "translator.option."+name,
-                SimpleOption.emptyTooltip(),
-                (p ,v) -> Text.translatable("options.percent_value", p, v),
-                new SimpleOption.ValidatingIntSliderCallbacks(minValue, maxValue, false),
+                OptionInstance.emptyTooltip(),
+                (p ,v) -> Component.translatable("options.percent_value", p, v),
+                new OptionInstance.ValidatingIntSliderCallbacks(minValue, maxValue, false),
                 defaultValue,
                 v-> {}
         ));
     }
 
-    public static SimpleOption<Boolean> registerBoolWithTooltip(String name, boolean defaultValue) {
-        return register(name, SimpleOption.ofBoolean(
+    public static OptionInstance<Boolean> registerBoolWithTooltip(String name, boolean defaultValue) {
+        return register(name, OptionInstance.ofBoolean(
                 "translator.option." + name,
-                SimpleOption.constantTooltip(Text.translatable("translator.option." + name + ".desc")),
+                OptionInstance.constantTooltip(Component.translatable("translator.option." + name + ".desc")),
                 defaultValue,
                 v -> {}
         ));
     }
 
-    public static SimpleOption<Integer> registerIntWithTooltip(String name, int defaultValue, int minValue, int maxValue, String textTranslationKey) {
+    public static OptionInstance<Integer> registerIntWithTooltip(String name, int defaultValue, int minValue, int maxValue, String textTranslationKey) {
         return register(name, new SimpleOption<>(
                 "translator.option."+name,
-                SimpleOption.constantTooltip(Text.translatable("translator.option." + name + ".desc")),
-                (p ,v) -> Text.translatable(textTranslationKey, p, v),
-                new SimpleOption.ValidatingIntSliderCallbacks(minValue, maxValue, false),
+                OptionInstance.constantTooltip(Component.translatable("translator.option." + name + ".desc")),
+                (p ,v) -> Component.translatable(textTranslationKey, p, v),
+                new OptionInstance.ValidatingIntSliderCallbacks(minValue, maxValue, false),
                 defaultValue,
                 v-> {}
         ));

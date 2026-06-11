@@ -1,24 +1,18 @@
 package kgg.translator.handler;
 
 import kgg.translator.TranslateService;
-import kgg.translator.exception.TranslateException;
 import kgg.translator.translator.Source;
 import kgg.translator.util.TextUtil;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.tooltip.TooltipComponent;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 import java.util.List;
 import java.util.StringJoiner;
-import java.util.concurrent.CompletableFuture;
 
 
 public class TooltipHandler {
-    private static final Logger LOGGER = LogManager.getLogger(TooltipHandler.class);
     public enum State {
         NONE,
         TRANSLATING,
@@ -27,7 +21,7 @@ public class TooltipHandler {
     private static State state = State.NONE;
     private static OrderedText[] translatedOrderedText;
     public static final List<TooltipComponent> TRANSLATING_TOOLTIP = List.of(TooltipComponent.of(Text.literal("...").asOrderedText()));
-    private static List<Text> lastText;
+    private static String lastTextStr;
     private static long time = 0;
 
     public static State getState() {
@@ -35,11 +29,12 @@ public class TooltipHandler {
     }
 
     public static void handle(DrawContext drawContext, List<Text> text, int mouseX, int mouseY, float delayTime) {
-        if (!text.equals(lastText)) {  // 文本改变，重置状态
-            resetState(text);
+        // 比较字符串内容而非 Text 对象引用，避免每帧误判为不同文本
+        String textStr = text.stream().map(TextUtil::getString).reduce((a, b) -> a + "\n" + b).orElse("");
+        if (!textStr.equals(lastTextStr)) {
+            resetState(textStr);
             return;
         }
-        lastText = text;
         if (System.currentTimeMillis() > time + (int) (delayTime * 1000)) {  // 开始翻译
             if (state == State.NONE) {
                 if (text.stream().filter(t -> TextUtil.isSystemText(t) || TranslateService.notTranslatable(t.getString())).count() == text.size()) {  // 全是系统文本，不用翻译
@@ -50,9 +45,9 @@ public class TooltipHandler {
         }
     }
 
-    private static void resetState(List<Text> text) {
+    private static void resetState(String textStr) {
         time = System.currentTimeMillis();
-        lastText = text;
+        lastTextStr = textStr;
         state = State.NONE;
     }
 
@@ -81,40 +76,9 @@ public class TooltipHandler {
             }
             state = State.TRANSLATED;
         });
-
-//        CompletableFuture.supplyAsync(() -> {
-//            try {
-//                return TranslateService.cachedTranslate(toBeTranslated, Source.TOOLTIP);
-//            } catch (TranslateException e) {
-//                throw new RuntimeException(e);
-//            }
-//        }).exceptionally(throwable -> {
-//            LOGGER.error("Translation failed", throwable);
-//            return "翻译失败";
-//        }).thenAccept(translated -> {
-//            if (translated.equals(toBeTranslated)) {
-//                // 一模一样就不用翻译
-//                needTranslate = false;
-//                return;
-//            }
-//            // 拆开文本存放
-//            String[] translatedLines = translated.split("\n");
-//            if (translatedLines.length == 1 && texts.size() != 1) {  // 谁家翻译器不换行
-//                translatedOrderedText = MinecraftClient.getInstance().textRenderer.wrapLines(Text.of(translated), 120).toArray(OrderedText[]::new);
-//            } else {
-//                translatedOrderedText =  new OrderedText[translatedLines.length];
-//                for (int i = 0; i < translatedLines.length; i++) {
-//                    translatedOrderedText[i] = TextUtil.toText(translatedLines[i], texts.get(i)).asOrderedText();
-//                }
-//            }
-//            drawTranslateText = true;
-//        });
     }
 
     public static OrderedText[] getTranslatedOrderedText() {
         return translatedOrderedText;
-    }
-
-    public record SidebarEntry(Text name, Text score, int scoreWidth) {
     }
 }

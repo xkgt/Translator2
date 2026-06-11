@@ -1,13 +1,13 @@
 package kgg.translator.mixin;
 
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphics;
 import org.spongepowered.asm.mixin.Mixin;
 
 /**
  * 用于工具栏翻译
  */
-@Mixin(DrawContext.class)
-public abstract class DrawContextMixinScreenText {
+@Mixin(GuiGraphics.class)
+public abstract class GuiGraphicsMixinScreenText {
 
 //    @Shadow public abstract void drawOrderedTooltip(TextRenderer textRenderer, List<? extends OrderedText> text, int x, int y);
 //    @Unique

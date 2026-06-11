@@ -24,15 +24,15 @@ public class LanguageParser {
 
     public static void load(String json) {
         JsonObject object = JsonParser.parseString(json).getAsJsonObject();
-        Optional.of(object.get("default")).ifPresent(o -> o.getAsJsonObject().entrySet().forEach(entry -> {
+        Optional.ofNullable(object.get("default")).ifPresent(o -> o.getAsJsonObject().entrySet().forEach(entry -> {
             defaultMap.put(entry.getKey(), entry.getValue().getAsString());
         }));
 
-        Optional.of(object.get("regex")).ifPresent(o -> o.getAsJsonObject().entrySet().forEach(entry -> {
+        Optional.ofNullable(object.get("regex")).ifPresent(o -> o.getAsJsonObject().entrySet().forEach(entry -> {
             Pattern pattern = Pattern.compile(entry.getValue().getAsString());
             setPredicate(entry.getKey(), s -> pattern.matcher(s).find());
         }));
-        Optional.of(object.get("translator")).ifPresent(o -> o.getAsJsonObject().entrySet().forEach(entry -> {
+        Optional.ofNullable(object.get("translator")).ifPresent(o -> o.getAsJsonObject().entrySet().forEach(entry -> {
             Map<String, String> map = translatorMap.getOrDefault(entry.getKey(), new HashMap<>());
             entry.getValue().getAsJsonObject().entrySet().forEach(e1 -> {
                 map.put(e1.getKey(), e1.getValue().getAsString());
@@ -57,7 +57,7 @@ public class LanguageParser {
             m = new HashMap<>(defaultMap);
             m.putAll(m2);
         }
-        return m.getOrDefault(leftLang, null);
+        return m.getOrDefault(leftLang, leftLang);
     }
 
     public static void setPredicate(String lang, Predicate<String> predicate) {

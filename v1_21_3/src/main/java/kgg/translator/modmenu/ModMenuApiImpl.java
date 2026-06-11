@@ -6,7 +6,10 @@ import kgg.translator.TranslateService;
 import kgg.translator.TranslatorConfig;
 import kgg.translator.TranslatorManager;
 import kgg.translator.event.TranslatorConfigRegisterEvent;
+import kgg.translator.translator.BaiduTranslator;
+import kgg.translator.translator.OpenAITranslator;
 import kgg.translator.translator.Translator;
+import kgg.translator.translator.YouDaoTranslator;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
@@ -20,6 +23,10 @@ import java.util.*;
 
 public class ModMenuApiImpl implements ModMenuApi {
     private static final Logger LOGGER = LogManager.getLogger(ModMenuApiImpl.class);
+
+    static {
+        registerBuiltinConfigEntries();
+    }
 
     @Override
     public ConfigScreenFactory<?> getModConfigScreenFactory() {
@@ -105,5 +112,35 @@ public class ModMenuApiImpl implements ModMenuApi {
             // 通过事件注入类型特定字段（saveConsumer直接修改live实例）
             TranslatorConfigRegisterEvent.EVENT.invoker().registerConfig(eb, category, t);
         }
+    }
+
+    // ==================== 内置翻译器配置UI注册 ====================
+
+    private static void registerBuiltinConfigEntries() {
+        TranslatorConfigRegisterEvent.EVENT.register((eb, category, translator) -> {
+            if (translator instanceof BaiduTranslator b) {
+                category.addEntry(eb.startStrField(Text.literal("AppId"), b.getAppId())
+                        .setDefaultValue("").setSaveConsumer(b::setAppId).build());
+                category.addEntry(eb.startStrField(Text.literal("AppKey"), b.getAppKey())
+                        .setDefaultValue("").setSaveConsumer(b::setAppKey).build());
+                category.addEntry(eb.startIntField(Text.literal("QPS"), b.getQPS())
+                        .setDefaultValue(1).setMin(1).setMax(50).setSaveConsumer(b::setQPS).build());
+            } else if (translator instanceof YouDaoTranslator y) {
+                category.addEntry(eb.startStrField(Text.literal("AppKey"), y.getAppId())
+                        .setDefaultValue("").setSaveConsumer(y::setAppId).build());
+                category.addEntry(eb.startStrField(Text.literal("AppSecret"), y.getAppKey())
+                        .setDefaultValue("").setSaveConsumer(y::setAppKey).build());
+                category.addEntry(eb.startIntField(Text.literal("QPS"), y.getQPS())
+                        .setDefaultValue(1).setMin(1).setMax(50).setSaveConsumer(y::setQPS).build());
+            } else if (translator instanceof OpenAITranslator o) {
+                category.addEntry(eb.startStrField(Text.literal("Model"), o.getModel())
+                        .setDefaultValue("").setSaveConsumer(o::setModel).build());
+                category.addEntry(eb.startStrField(Text.literal("URL"), o.getUrl())
+                        .setDefaultValue("https://api.openai.com/v1/chat/completions")
+                        .setSaveConsumer(o::setUrl).build());
+                category.addEntry(eb.startStrField(Text.literal("API Key"), o.getApiKey())
+                        .setDefaultValue("").setSaveConsumer(o::setApiKey).build());
+            }
+        });
     }
 }

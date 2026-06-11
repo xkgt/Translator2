@@ -3,16 +3,16 @@ package kgg.translator.modmenu;
 import kgg.translator.TranslatorConfig;
 import kgg.translator.TranslatorManager;
 import kgg.translator.translator.Translator;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.network.chat.Component;
 
 public class AddTranslatorScreen extends Screen {
     private final Screen parent;
 
     public AddTranslatorScreen(Screen parent) {
-        super(Text.literal("添加翻译器"));
+        super(Component.literal("添加翻译器"));
         this.parent = parent;
     }
 
@@ -27,15 +27,15 @@ public class AddTranslatorScreen extends Screen {
             Translator t = TranslatorManager.buildTranslator(type);
             String displayName = t != null ? t.getName() : type;
 
-            this.addDrawableChild(ButtonWidget.builder(
-                    Text.literal(displayName),
+            this.addDrawableChild(Button.builder(
+                    Component.literal(displayName),
                     btn -> onTypeSelected(type)
             ).dimensions(centerX - 100, startY + i * 24, 200, 20).build());
             i++;
         }
 
-        this.addDrawableChild(ButtonWidget.builder(
-                Text.literal("取消"),
+        this.addDrawableChild(Button.builder(
+                Component.literal("取消"),
                 btn -> close()
         ).dimensions(centerX - 100, startY + i * 24 + 8, 200, 20).build());
     }

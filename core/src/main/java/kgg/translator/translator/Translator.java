@@ -56,15 +56,17 @@ public abstract class Translator {
      * 从JSON读取配置。
      */
     public void readConfig(JsonObject object) {
-        setEnabled(object.get("enabled").getAsBoolean());
-    };
+        if (object.has("enabled")) {
+            setEnabled(object.get("enabled").getAsBoolean());
+        }
+    }
 
     /**
      * 将配置写入JSON。
      */
     public void writeConfig(JsonObject object) {
         object.addProperty("enabled", enabled);
-    };
+    }
 
     // ==================== 通用属性 ====================
 

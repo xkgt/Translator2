@@ -3,6 +3,7 @@ package kgg.translator;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import kgg.translator.ocrtrans.ResRegion;
+import kgg.translator.exception.NoTranslatorException;
 import kgg.translator.exception.TranslateException;
 import kgg.translator.parser.LanguageParser;
 import kgg.translator.translator.Translator;
@@ -44,7 +45,7 @@ public class TranslateService {
             .build();
 
     private static final Cache<TextKey, Throwable> ERROR_FUSE = CacheBuilder.newBuilder()
-            .expireAfterWrite(2, TimeUnit.SECONDS)
+            .expireAfterWrite(200, TimeUnit.SECONDS)
             .build();
 
     private static final Map<TextKey, TaskEntry> PENDING_TASKS = new ConcurrentHashMap<>();
@@ -114,6 +115,7 @@ public class TranslateService {
 
         Throwable error = ERROR_FUSE.getIfPresent(key);
         if (error != null) {
+            LOGGER.debug("Fuse blocked: '{}' ({})", key.text, error.getMessage());
             return TaskEntry.of(CompletableFuture.failedFuture(error));
         }
 
@@ -152,11 +154,20 @@ public class TranslateService {
 
     private static CompletableFuture<String> translateScheduled(String text, String from, String to, String source) {
         return CompletableFuture.supplyAsync(() -> {
+            // TranslatorManager 没有任何翻译器实例，立即报错
+            if (TranslatorManager.getTranslators().isEmpty()) {
+                LOGGER.warn("No available translator (no translators registered), returning original: '{}'", text);
+                throw new CompletionException(new NoTranslatorException());
+            }
             Token token = null;
             try {
                 token = SERVICE_POOL.take();
                 return TranslatorManager.translate(token.translator, text, from, to, source);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new CompletionException(new TranslateException("翻译请求被中断", e));
             } catch (Exception e) {
+                if (e instanceof CompletionException) throw (CompletionException) e;
                 LOGGER.error("Translation failed for: {}", text, e);
                 throw new CompletionException(e);
             } finally {
@@ -202,7 +213,7 @@ public class TranslateService {
         }
 
         if (offsets.size() != elements.size()) {
-            throw new CompletionException(new RuntimeException(
+            throw new CompletionException(new TranslateException(
                     "Structure mismatch: expected " + elements.size() + " placeholders, found " + offsets.size()));
         }
 
@@ -312,5 +323,14 @@ public class TranslateService {
         RESULT_CACHE.invalidateAll();
         ERROR_FUSE.invalidateAll();
         LOGGER.info("Translation cache cleared ({} entries)", size);
+    }
+
+    /**
+     * 清空失败熔断缓存（仅清理 ERROR_FUSE），使之前失败的翻译可以重试。
+     */
+    public static void clearFailedCache() {
+        long size = ERROR_FUSE.size();
+        ERROR_FUSE.invalidateAll();
+        LOGGER.info("Failed translation cache cleared ({} entries)", size);
     }
 }

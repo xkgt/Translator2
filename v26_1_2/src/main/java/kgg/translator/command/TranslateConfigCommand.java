@@ -10,7 +10,7 @@ import kgg.translator.screen.ConfigJsonScreen;
 import kgg.translator.translator.Translator;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 import net.minecraft.text.*;
 
 public class TranslateConfigCommand {
@@ -47,14 +47,21 @@ public class TranslateConfigCommand {
 //        root.then(selectNode);
 
         // /trans-config clearcache
+        // /trans-config clearcache failed
         root.then(ClientCommandManager.literal("clearcache")
                 .executes(context -> {
                     TranslateService.clearCache();
                     context.getSource().sendFeedback(Text.literal("OK"));
                     return 0;
-                }));
+                })
+                .then(ClientCommandManager.literal("failed")
+                    .executes(context -> {
+                        TranslateService.clearFailedCache();
+                        context.getSource().sendFeedback(Text.literal("OK"));
+                        return 0;
+                    })));
 
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
 
         // /trans-config config [json]
         root.then(ClientCommandManager.literal("config")

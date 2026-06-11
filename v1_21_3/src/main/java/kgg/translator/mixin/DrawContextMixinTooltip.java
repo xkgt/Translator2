@@ -1,7 +1,7 @@
 package kgg.translator.mixin;
 
 import kgg.translator.handler.TooltipHandler;
-import kgg.translator.option.Options;
+import kgg.translator.TranslateOptions;
 import kgg.translator.util.TextUtil;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -38,28 +38,28 @@ public abstract class DrawContextMixinTooltip {
 
     @Inject(method = "drawTooltip(Lnet/minecraft/client/font/TextRenderer;Ljava/util/List;IILnet/minecraft/util/Identifier;)V", at = @At("HEAD"))
     public void drawTooltip(TextRenderer textRenderer, List<Text> text, int x, int y, @Nullable Identifier texture, CallbackInfo ci) {
-        if (Options.autoTooltip.getValue()) {
+        if (TranslateOptions.autoTooltip.getValue()) {
             TooltipHandler.handle((DrawContext) (Object) this, text, x, y, 0.4f);
         }
     }
 
     @Inject(method = "drawOrderedTooltip(Lnet/minecraft/client/font/TextRenderer;Ljava/util/List;IILnet/minecraft/util/Identifier;)V", at = @At("HEAD"))
     public void drawOrderedTooltip(TextRenderer textRenderer, List<? extends OrderedText> text, int x, int y, @Nullable Identifier texture, CallbackInfo ci) {
-        if (Options.autoTooltip.getValue()) {
+        if (TranslateOptions.autoTooltip.getValue()) {
             TooltipHandler.handle((DrawContext) (Object) this, text.stream().map(TextUtil::getString).map(Text::of).toList(), x, y, 0.4f);
         }
     }
 
     @Inject(method = "drawTooltip(Lnet/minecraft/client/font/TextRenderer;Ljava/util/List;Lnet/minecraft/client/gui/tooltip/TooltipPositioner;II)V", at = @At("HEAD"))
     public void drawTooltip(TextRenderer textRenderer, List<OrderedText> text, TooltipPositioner positioner, int x, int y, CallbackInfo ci) {
-        if (Options.autoTooltip.getValue()) {
+        if (TranslateOptions.autoTooltip.getValue()) {
             TooltipHandler.handle((DrawContext) (Object) this, text.stream().map(TextUtil::getString).map(Text::of).toList(), x, y, 0.4f);
         }
     }
 
     @Inject(method = "drawTooltip(Lnet/minecraft/client/font/TextRenderer;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/util/Identifier;)V", at = @At("HEAD"))
     public void drawTooltip(TextRenderer textRenderer, List<Text> text, Optional<TooltipData> data, int x, int y, Identifier texture, CallbackInfo ci) {
-        if (Options.autoTooltip.getValue()) {
+        if (TranslateOptions.autoTooltip.getValue()) {
             TooltipHandler.handle((DrawContext) (Object) this, text, x, y, 0.4f);
         }
     }
@@ -95,8 +95,9 @@ public abstract class DrawContextMixinTooltip {
 
         // 获取翻译文本组件
         List<TooltipComponent> components;
-        if (TooltipHandler.getState() == TooltipHandler.State.TRANSLATING) {
-            components = Arrays.stream(TooltipHandler.getTranslatedOrderedText())
+        OrderedText[] translated = TooltipHandler.getTranslatedOrderedText();
+        if (TooltipHandler.getState() == TooltipHandler.State.TRANSLATED && translated != null) {
+            components = Arrays.stream(translated)
                 .map(TooltipComponent::of)
                 .toList();
         } else {
@@ -123,27 +124,27 @@ public abstract class DrawContextMixinTooltip {
             // 优先尝试右侧
             if (position.x() + width + translatedWidth + 12 <= screenWidth) {
                 newX = position.x() + width + 1;
-                newY = position.y();
+                newY = y;
             }
             // 其次尝试左侧
             else if (position.x() - translatedWidth - 12 >= 0) {
-                newX = position.x() - translatedWidth - 12;
-                newY = position.y();
+                newX = x - translatedWidth - 12;
+                newY = y;
             }
             // 再尝试下方
             else if (position.y() + height + translatedHeight + 5 <= screenHeight) {
-                newX = position.x();
-                newY = position.y() + height + 5;
+                newX = x;
+                newY = y + height + 5;
             }
             // 最后尝试上方
             else if (position.y() - translatedHeight - 5 >= 0) {
                 newX = position.x();
-                newY = position.y() - translatedHeight - 5;
+                newY = y - translatedHeight - 5;
             }
             // 实在没空间就随便放一个地方，优先下方
             else {
                 newX = position.x();
-                newY = Math.min(position.y() + height + 5, screenHeight - translatedHeight - 10);
+                newY = Math.min(y + height + 5, screenHeight - translatedHeight - 10);
             }
 
             // 绘制裁译文 Tooltip

@@ -27,6 +27,12 @@ dependencies {
     compileOnly "net.fabricmc:fabric-loader:${project.loader_version}"
 
     compileOnly "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // Test dependencies
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testImplementation 'org.mockito:mockito-core:5.11.0'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.11.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 
@@ -51,6 +57,10 @@ java {
     // if it is present.
     // If you remove this line, sources will not be generated.
     withSourcesJar()
+}
+
+test {
+    useJUnitPlatform()
 }
 
 

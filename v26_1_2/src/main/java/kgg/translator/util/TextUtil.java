@@ -1,13 +1,11 @@
 package kgg.translator.util;
 
-import net.minecraft.text.OrderedText;
-import net.minecraft.text.PlainTextContent;
-import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableTextContent;
-import net.minecraft.util.Language;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.network.chat.Component;
 
 public class TextUtil {
-    public static boolean isSystemText(Text text) {
+    public static boolean isSystemText(FormattedCharSequence text) {
 //        if (text.getContent() == Text.empty().getContent()) {
 //            for (Text sibling : text.getSiblings()) {
 //                if (sibling.getContent() instanceof TranslatableTextContent content) {
@@ -39,15 +37,15 @@ public class TextUtil {
         return false;
     }
 
-    public static Text toText(String text, Text origin) {
-        return Text.literal(text).fillStyle(origin.getStyle());
+    public static Component toText(String text, Component origin) {
+        return Component.literal(text).withStyle(origin.getStyle());
     }
 
-    public static String getString(Text text) {  // 方便增强模组重写
+    public static String getString(Component text) {  // 方便增强模组重写
         return MinecraftStringUtil.strip(text.getString());
     }
 
-    public static String getString(OrderedText text) {
+    public static String getString(FormattedCharSequence text) {
         StringBuffer sb = new StringBuffer();
         text.accept((index, style, codePoint) -> {
             sb.appendCodePoint(codePoint);

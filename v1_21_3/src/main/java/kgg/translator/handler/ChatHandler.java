@@ -1,12 +1,10 @@
 package kgg.translator.handler;
 
 import kgg.translator.TranslatorConfig;
-import kgg.translator.TranslatorManager;
 import kgg.translator.parser.ChatFormatParser;
 import kgg.translator.TranslateService;
-import kgg.translator.option.Options;
+import kgg.translator.TranslateOptions;
 import kgg.translator.translator.Source;
-import kgg.translator.util.MinecraftStringUtil;
 import kgg.translator.util.TextUtil;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.ChatHudLine;
@@ -34,12 +32,10 @@ public class ChatHandler {
     }
 
     public static void addAllTip() {
-        if (!Options.chatTip.getValue()) {  // 添加翻译提示
+        if (!TranslateOptions.chatTip.getValue()) {  // 添加翻译提示
             return;
         }
         for (ChatHudLine message : MinecraftClient.getInstance().inGameHud.getChatHud().messages) {
-//            MutableText text = initText(message.content());
-//            if (text != null) {
             if (message.content() instanceof MutableText text) {
                 addTip(text);
             }
@@ -78,9 +74,10 @@ public class ChatHandler {
     }
 
     public static void handleNewMessage(MutableText text) {
-        if (Options.autoChat.getValue()) {  // 如果是自动翻译则处理
+        if (TranslateOptions.autoChat.getValue()) {  // 如果是自动翻译则处理
+            LOGGER.debug("Chat auto-translate triggered");
             translate(text, false);
-        } else if (Options.chatTip.getValue()) {
+        } else if (TranslateOptions.chatTip.getValue()) {
             if (MinecraftClient.getInstance().currentScreen instanceof ChatScreen) {
                 addTip(text);  // 如果在聊天框内，则添加翻译按钮
             }
@@ -97,20 +94,34 @@ public class ChatHandler {
             return;
         }
 
+        // 提取原文（有tip时排除末尾的提示语，避免[翻译中]被一起送翻）
+        String textStr;
+        if (hasTip) {
+            Text lastSibling = text.siblings.removeLast();
+            textStr = TextUtil.getString(text);
+            text.siblings.add(lastSibling);
+        } else {
+            textStr = TextUtil.getString(text);
+        }
+
         if (hasTip) {
             text.siblings.set(text.siblings.size() - 1, TRANSLATING_TIP);
         }
 
-        String textStr = TextUtil.getString(text);
         String toBeTranslated = ChatFormatParser.matchOrDefault(TranslatorConfig.format, textStr);
 
+        LOGGER.debug("Chat translate: format='{}', raw='{}' -> toTranslate='{}'",
+                TranslatorConfig.format, textStr, toBeTranslated);
+        refresh();
         translatingTexts.add(text);
         TranslateService.translate(toBeTranslated, Source.CHAT).whenComplete((result, throwable) -> {
             Text resultText;
             if (result != null) {
                 resultText = createResultText(result, text);
             } else {
-                resultText = createErrorText(throwable.getMessage(), text, toBeTranslated);
+                // 提取 cause 的 message，避免显示完整的异常类名
+                String errorMsg = throwable.getCause() != null ? throwable.getCause().getMessage() : throwable.getMessage();
+                resultText = createErrorText(errorMsg, text, toBeTranslated);
             }
             TranslateClickEvent event = getTranslateClickEvent(text);
             if (event != null) {
@@ -121,34 +132,7 @@ public class ChatHandler {
             }
             MinecraftClient.getInstance().execute(ChatHandler::refresh);
         });
-//        CompletableFuture.supplyAsync(() -> {
-//            try {
-//                String result = TranslateService.cachedTranslate(t, Source.CHAT);
-//                return createResultText(result, text);
-//            } catch (Exception e) {
-//                return createErrorText(e.getMessage(), text, toBeTranslated);
-//            }
-//        }).thenAccept(result -> {
-//            translatingTexts.remove(text);
-//            TranslateClickEvent event = getTranslateClickEvent(text);
-//            if (event != null) {
-//                text.siblings.set(text.siblings.size() - 1, result);
-//            } else {
-//                text.append(" ").append(result);
-//            }
-//            MinecraftClient.getInstance().execute(ChatHandler::refresh);
-//        });
     }
-
-//    public static void translateWithTip(MutableText text) {
-//        if (text == null || translatingTexts.contains(text)) {
-//            return;
-//        }
-//        text.siblings.removeLast();
-//        translateWithoutTip(text);  // 获得没有提示按钮时的文本
-//        text.siblings.add(TRANSLATING_TIP);
-//        refresh();
-//    }
 
     private static final HoverEvent TRANSLATE_HOVER_EVENT = new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.literal("点击重新翻译"));
 
@@ -173,17 +157,6 @@ public class ChatHandler {
             .withClickEvent(new TranslateClickEvent(originalText, true))
             .withInsertion(result));
     }
-
-    /**
-     * 将文本转成可修改的文本，如果返回空，无法添加翻译
-     */
-//    private static void initText(MutableText text) {
-//        if (!(mutableText.siblings instanceof ArrayList<Text>)) {
-//            mutableText.siblings = new ArrayList<>(mutableText.siblings);
-//        }
-//
-//        return mutableText;
-//    }
 
     /**
      * 获取这个文本的翻译点击事件，可能没有

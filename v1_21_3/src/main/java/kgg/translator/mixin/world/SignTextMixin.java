@@ -2,7 +2,7 @@ package kgg.translator.mixin.world;
 
 import kgg.translator.handler.TranslateHelper;
 import kgg.translator.handler.SignHelper;
-import kgg.translator.option.Options;
+import kgg.translator.TranslateOptions;
 import kgg.translator.translator.Source;
 import net.minecraft.block.entity.SignText;
 import net.minecraft.client.MinecraftClient;
@@ -64,9 +64,9 @@ public abstract class SignTextMixin {
 
     @Unique
     private void updateFlags() {
-        if (autoSign!= Options.autoSign.getValue() || signCombine!= Options.signCombine.getValue() || translate != SignHelper.translate) {
-            autoSign = Options.autoSign.getValue();
-            signCombine = Options.signCombine.getValue();
+        if (autoSign!= TranslateOptions.autoSign.getValue() || signCombine!= TranslateOptions.signCombine.getValue() || translate != SignHelper.translate) {
+            autoSign = TranslateOptions.autoSign.getValue();
+            signCombine = TranslateOptions.signCombine.getValue();
             translate = SignHelper.translate;
             updated = true;
         }

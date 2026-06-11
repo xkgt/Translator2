@@ -1,7 +1,7 @@
 package kgg.translator.mixin.world;
 
 import kgg.translator.handler.SignHelper;
-import kgg.translator.option.Options;
+import kgg.translator.TranslateOptions;
 import net.minecraft.block.entity.SignText;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.SignBlockEntityRenderer;
@@ -17,6 +17,6 @@ public class SignBlockEntityRendererMixin {
     @Inject(method = "renderText", at = @At("HEAD"))
     public void renderText(BlockPos pos, SignText signText, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int lineHeight, int lineWidth, boolean front, CallbackInfo ci) {
         SignHelper.lineWidth = lineWidth;
-        SignHelper.translate = Options.inRange(pos.toCenterPos());
+        SignHelper.translate = TranslateOptions.inRange(pos.toCenterPos());
     }
 }

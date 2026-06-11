@@ -9,8 +9,8 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import kgg.translator.parser.LanguageParser;
 import kgg.translator.TranslatorManager;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.command.CommandSource;
-import net.minecraft.text.Text;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -30,7 +30,7 @@ public class LangArgumentType implements ArgumentType<String> {
     public static String getLanguage(CommandContext<FabricClientCommandSource> context, String name) {
         String argument = context.getArgument(name, String.class);
         for (String language : LanguageParser.getSupportLanguages()) {
-            String translation = Text.translatable("language." + language).getString();
+            String translation = Component.translatable("language." + language).getString();
             if (translation.equals(argument)) {
                 return language;
             }

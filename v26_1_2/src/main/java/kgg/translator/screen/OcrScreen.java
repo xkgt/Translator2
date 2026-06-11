@@ -2,13 +2,13 @@ package kgg.translator.screen;
 
 import kgg.translator.ocrtrans.ResRegion;
 import kgg.translator.util.TextUtil;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.util.ChatMessages;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.OrderedText;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.components.ComponentRenderUtils;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
@@ -20,13 +20,13 @@ public class OcrScreen extends Screen {
     }
 
     public void setError(String error) {
-        this.error = Text.literal(error);
+        this.error = MutableComponent.literal(error);
     }
 
     private ResRegion[] resRegions;
 
     public OcrScreen(Screen parent) {
-        super(Text.literal("Ocr"));
+        super(MutableComponent.literal("Ocr"));
         this.parent = parent;
     }
 
@@ -37,12 +37,12 @@ public class OcrScreen extends Screen {
         }
     }
 
-    private static final MutableText translatingText = Text.literal("翻译中");
-    private static final MutableText esc = Text.literal("按Esc取消");
-    private MutableText error;
+    private static final MutableComponent translatingText = MutableComponent.literal("翻译中");
+    private static final MutableComponent esc = MutableComponent.literal("按Esc取消");
+    private MutableComponent error;
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
         context.drawText(textRenderer, esc, width - textRenderer.getWidth(esc), height - textRenderer.fontHeight, 0xFFFFFF, true);
         if (error != null) {
@@ -53,7 +53,7 @@ public class OcrScreen extends Screen {
             for (ResRegion resRegion : resRegions) {
                 context.fill(resRegion.x(), resRegion.y(), resRegion.x() + resRegion.w(), resRegion.y() + resRegion.h(), 0x96ff7272);
 
-                MatrixStack matrices = context.getMatrices();
+                PoseStack matrices = context.getMatrices();
                 matrices.push();
 
                 String text = resRegion.dst();
@@ -66,7 +66,7 @@ public class OcrScreen extends Screen {
 
                 // 如果区域高度较大，尝试将文字分多行显示
                 if (resRegion.h() > textHeight * 2) {
-                    List<OrderedText> lines = ChatMessages.breakRenderedChatMessageLines(Text.literal(text), resRegion.w(), textRenderer);
+                    List<FormattedCharSequence> lines = ComponentRenderUtils.breakRenderedChatMessageLines(MutableComponent.literal(text), resRegion.w(), textRenderer);
                     float totalHeight = lines.size() * textHeight;
 
                     // 获取文本渲染器的行间距
@@ -80,7 +80,7 @@ public class OcrScreen extends Screen {
                     float textY = resRegion.y() + lineVerticalRange + (textHeight * scale) / 2;
 
                     matrices.scale(scale, scale, scale);
-                    for (OrderedText line : lines) {
+                    for (FormattedCharSequence line : lines) {
                         float lineWidth = textRenderer.getWidth(TextUtil.getString(line));
                         float textX = resRegion.x() + (resRegion.w() - lineWidth * scale) / 2;
                         context.drawText(textRenderer, line, (int) (textX / scale), (int) (textY / scale), 0x1bb7ff, true);
@@ -108,7 +108,7 @@ public class OcrScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
         if (resRegions == null || resRegions.length == 0) {
             super.renderBackground(context, mouseX, mouseY, 0.01f);
         }

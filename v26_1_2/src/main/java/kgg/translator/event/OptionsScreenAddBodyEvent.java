@@ -2,7 +2,7 @@ package kgg.translator.event;
 
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
-import net.minecraft.client.gui.widget.OptionListWidget;
+import net.minecraft.client.gui.components.OptionsList;
 
 
 public interface OptionsScreenAddBodyEvent {
@@ -13,5 +13,5 @@ public interface OptionsScreenAddBodyEvent {
             }
         });
 
-    void add(OptionListWidget body);
+    void add(OptionsList body);
 }

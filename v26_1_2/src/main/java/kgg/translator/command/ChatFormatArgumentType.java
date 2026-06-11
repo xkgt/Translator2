@@ -8,7 +8,8 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import kgg.translator.parser.ChatFormatParser;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.command.CommandSource;
+import net.minecraft.commands.CommandSource;
+import net.minecraft.commands.SharedSuggestionProvider;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -33,7 +34,7 @@ public class ChatFormatArgumentType implements ArgumentType<String> {
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
         if (context.getSource() instanceof CommandSource) {
-            return CommandSource.suggestMatching(ChatFormatParser.listFormats().stream().map(f -> "\"" + f + "\""), builder);
+            return CommandSource(ChatFormatParser.listFormats().stream().map(f -> "\"" + f + "\""), builder);
         }
         return Suggestions.empty();
     }

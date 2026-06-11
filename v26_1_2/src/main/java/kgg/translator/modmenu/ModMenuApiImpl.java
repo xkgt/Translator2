@@ -10,9 +10,9 @@ import kgg.translator.translator.Translator;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.network.chat.Component;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -28,21 +28,21 @@ public class ModMenuApiImpl implements ModMenuApi {
 
     public static Screen createScreen(Screen parent) {
         ConfigBuilder builder = ConfigBuilder.create()
-                .setTitle(Text.translatable("translator.modmenu.title"))
+                .setTitle(Component.translatable("translator.modmenu.title"))
                 .setParentScreen(parent);
         ConfigEntryBuilder eb = builder.entryBuilder();
-        ConfigCategory category = builder.getOrCreateCategory(Text.translatable("translator.modmenu.title"));
+        ConfigCategory category = builder.getOrCreateCategory(Component.translatable("translator.modmenu.title"));
 
         // ---- 翻译语言 ----
         category.addEntry(eb.startStrField(
-                        Text.translatable("translator.modmenu.from"), TranslatorConfig.from)
+                        Component.translatable("translator.modmenu.from"), TranslatorConfig.from)
                 .setSaveConsumer(s -> TranslatorConfig.from = s)
-                .setTooltip(Text.translatable("translator.modmenu.suggestion"))
+                .setTooltip(Component.translatable("translator.modmenu.suggestion"))
                 .build());
         category.addEntry(eb.startStrField(
-                        Text.translatable("translator.modmenu.to"), TranslatorConfig.to)
+                        Component.translatable("translator.modmenu.to"), TranslatorConfig.to)
                 .setSaveConsumer(s -> TranslatorConfig.to = s)
-                .setTooltip(Text.translatable("translator.modmenu.suggestion"))
+                .setTooltip(Component.translatable("translator.modmenu.suggestion"))
                 .build());
 
         // ---- 翻译器列表 + 删除标记 ----
@@ -68,8 +68,8 @@ public class ModMenuApiImpl implements ModMenuApi {
 
         // 底部添加按钮
         builder.setAfterInitConsumer(screen -> screen.addDrawableChild(
-                ButtonWidget.builder(
-                        Text.literal("添加"),
+                Button.builder(
+                        Component.literal("添加"),
                         btn -> {
                             if (screen.client != null) {
                                 screen.client.setScreen(new AddTranslatorScreen(parent));
@@ -89,18 +89,18 @@ public class ModMenuApiImpl implements ModMenuApi {
         for (Translator t : current) {
             // 分隔标题
             category.addEntry(eb.startTextDescription(
-                    Text.literal("──────── " + t.getName() + " ────────")
+                    Component.literal("──────── " + t.getName() + " ────────")
             ).build());
             // 启用标记
-            category.addEntry(eb.startBooleanToggle(Text.literal("启用"), t.isEnabled())
+            category.addEntry(eb.startBooleanToggle(Component.literal("启用"), t.isEnabled())
                     .setSaveConsumer(v -> t.setEnabled(v)).build());
             // 删除按钮
-            category.addEntry(eb.startBooleanToggle(Text.literal("删除"), false)
+            category.addEntry(eb.startBooleanToggle(Component.literal("删除"), false)
                     .setSaveConsumer(v -> {
                         if (v) deleteSet.add(t);
                         else deleteSet.remove(t);
                     })
-                    .setTooltip(Text.literal("保存时删除此翻译器"))
+                    .setTooltip(Component.literal("保存时删除此翻译器"))
                     .build());
             // 通过事件注入类型特定字段（saveConsumer直接修改live实例）
             TranslatorConfigRegisterEvent.EVENT.invoker().registerConfig(eb, category, t);

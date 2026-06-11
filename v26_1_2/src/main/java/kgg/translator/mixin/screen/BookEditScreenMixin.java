@@ -2,13 +2,13 @@ package kgg.translator.mixin.screen;
 
 import kgg.translator.TranslateService;
 import kgg.translator.translator.Source;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.ingame.BookEditScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.text.Style;
-import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.BookEditScreen;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.CommonColors;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -24,25 +24,25 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 @Mixin(BookEditScreen.class)
 public abstract class BookEditScreenMixin extends Screen {
-    @Shadow private boolean signing;
+    @Shadow private boolean isSigning;
     @Shadow @Final private List<String> pages;
     @Shadow private int currentPage;
-    @Shadow @Final private static int MAX_TEXT_WIDTH;
+    @Shadow @Final private static int TEXT_WIDTH;
     @Unique
-    ButtonWidget translateButton;
+    Button translateButton;
     @Unique
     String translateText = null;
 
 
-    protected BookEditScreenMixin(Text title) {
+    protected BookEditScreenMixin(Component title) {
         super(title);
     }
 
     @Inject(method = "init", at = @At("HEAD"))
     public void init(CallbackInfo ci) {
         // 翻译按钮放到done按钮和cancel按钮的中间的下面
-        translateButton = addDrawableChild(ButtonWidget.builder(Text.literal("翻译"), button -> {
-            if (!signing) {
+        translateButton = addDrawableChild(Button.builder(Component.literal("翻译"), button -> {
+            if (!isSigning) {
                 CompletableFuture.runAsync(() -> {
                     try {
                         translateText = TranslateService.translate(pages.get(currentPage), Source.BOOK).join();
@@ -55,18 +55,18 @@ public abstract class BookEditScreenMixin extends Screen {
     }
 
     @Inject(method = "render", at = @At("RETURN"))
-    public void render(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        if (!signing && translateText != null) {
+    public void render(GuiGraphics context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+        if (!isSigning && translateText != null) {
             AtomicInteger y = new AtomicInteger(32);
-            textRenderer.getTextHandler().wrapLines(translateText, MAX_TEXT_WIDTH, Style.EMPTY, false, (style, start, end) -> {
-                Text text = Text.literal(translateText.substring(start, end));
-                context.drawText(textRenderer, text, (width + MAX_TEXT_WIDTH) / 2 + 20, y.get(), Colors.WHITE, false);
+            textRenderer.getTextHandler().wrapLines(translateText, TEXT_WIDTH, Style.EMPTY, false, (style, start, end) -> {
+                Component text = Component.literal(translateText.substring(start, end));
+                context.drawText(textRenderer, text, (width + TEXT_WIDTH) / 2 + 20, y.get(), CommonColors.WHITE, false);
                 y.addAndGet(textRenderer.fontHeight);
             });
         }
     }
 
-    @Inject(method = "changePage", at = @At("HEAD"))
+    @Inject(method = "clearDisplayCacheAfterPageChange", at = @At("HEAD"))
     public void changePage(CallbackInfo ci) {
         translateText = null;
     }

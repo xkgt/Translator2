@@ -46,8 +46,6 @@ public class TranslatorConfig {
     public static void loadConfig(File file) throws IOException {
         if (!file.exists()) {
             LOGGER.warn("Config file not found: {}", file.getAbsolutePath());
-            // 首次启动：写入默认配置
-            ensureDefaults();
             return;
         }
         try (FileInputStream fis = new FileInputStream(file)) {
@@ -106,13 +104,14 @@ public class TranslatorConfig {
             }
 
             TranslatorManager.reinitialize(newTranslators);
-            if (newTranslators.isEmpty()) {
-                // 无翻译器：补每种已注册类型的默认实例
-                ensureDefaults();
-            } else {
-                LOGGER.info("Config loaded: from={}, to={}, translators={}",
-                        from, to, newTranslators.size());
+
+            // 加载选项
+            if (config.has("options")) {
+                CoreOptions.fromJson(config.getAsJsonObject("options"));
             }
+
+            LOGGER.info("Config loaded: from={}, to={}, translators={}",
+                    from, to, newTranslators.size());
         } catch (Exception e) {
             LOGGER.error("Failed to load config", e);
         }
@@ -141,33 +140,15 @@ public class TranslatorConfig {
         }
         config.add("translators", translatorConfigs);
 
+        // 保存选项
+        config.add("options", CoreOptions.toJson());
+
         try {
             ConfigUtil.save(CONFIG_FILE, config);
             LOGGER.info("Config saved: {} translator(s) to {}",
                     TranslatorManager.getTranslators().size(), CONFIG_FILE.getAbsolutePath());
         } catch (IOException e) {
             LOGGER.error("Failed to save config", e);
-        }
-    }
-
-    // ==================== 辅助 ====================
-
-    /** 确保每种已注册类型至少有一个翻译器，用于首次启动 */
-    private static void ensureDefaults() {
-        if (TranslatorManager.getTranslators().isEmpty()) {
-            List<Translator> defaults = new ArrayList<>();
-            for (String type : TranslatorManager.getRegisteredTypes()) {
-                Translator t = TranslatorManager.buildTranslator(type);
-                if (t != null) {
-                    defaults.add(t);
-                }
-            }
-            if (!defaults.isEmpty()) {
-                TranslatorManager.reinitialize(defaults);
-                saveConfig();
-                LOGGER.info("Initialized with default translators: {}",
-                        defaults.stream().map(Translator::getName).toList());
-            }
         }
     }
 

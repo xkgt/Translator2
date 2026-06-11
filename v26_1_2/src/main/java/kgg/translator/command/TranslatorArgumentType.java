@@ -9,8 +9,8 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import kgg.translator.TranslatorManager;
 import kgg.translator.translator.Translator;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.command.CommandSource;
-import net.minecraft.command.argument.BlockPosArgumentType;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -33,7 +33,7 @@ public class TranslatorArgumentType implements ArgumentType<String> {
                 return translator;
             }
         }
-        throw BlockPosArgumentType.OUT_OF_WORLD_EXCEPTION.create();
+        throw BlockPosArgument.OUT_OF_WORLD_EXCEPTION.create();
     }
 
     @Override

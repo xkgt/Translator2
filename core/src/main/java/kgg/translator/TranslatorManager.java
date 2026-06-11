@@ -103,7 +103,10 @@ public class TranslatorManager {
     public static String translate(Translator translator, String text, String from, String to, String source) throws IOException {
         String targetFrom = LanguageParser.toTargetLang(translator.getLanguageType(), from);
         String targetTo = LanguageParser.toTargetLang(translator.getLanguageType(), to);
-        return translator.translate(text, targetFrom, targetTo, source);
+        String result = translator.translate(text, targetFrom, targetTo, source);
+        LOGGER.info("[{}] {} -> {}: '{}' -> '{}'",
+                translator.getName(), targetFrom, targetTo, text, result);
+        return result;
     }
 
     /**

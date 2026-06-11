@@ -4,8 +4,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import kgg.translator.TranslateService;
-import kgg.translator.TranslatorManager;
-import kgg.translator.exception.TranslateException;
 import kgg.translator.translator.Source;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
@@ -15,8 +13,6 @@ import net.minecraft.text.HoverEvent;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-
-import java.util.concurrent.CompletableFuture;
 
 public class TranslateCommand {
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
@@ -46,7 +42,8 @@ public class TranslateCommand {
                 } catch (Exception ignore) {}
             });
         }).exceptionally(throwable -> {
-            Text message = Text.literal("[错误] " + throwable.getMessage()).formatted(Formatting.RED);
+            String errorMsg = throwable.getCause() != null ? throwable.getCause().getMessage() : throwable.getMessage();
+            Text message = Text.literal("[错误] " + errorMsg).formatted(Formatting.RED);
             MinecraftClient.getInstance().execute(() -> {
                 try {
                     context.getSource().sendError(message);

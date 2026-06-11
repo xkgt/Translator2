@@ -12,7 +12,7 @@ import kgg.translator.translator.YouDaoTranslator;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 
 import java.io.File;
 
@@ -32,7 +32,7 @@ public class TranslatorMod implements ClientModInitializer {
         });
 
         // 错误码注入
-        ErrorCodeException.setResolver(id -> Text.translatable(id).getString());
+        ErrorCodeException.setResolver(id -> Component.translatable(id).getString());
 
         Options.init();
 
@@ -52,26 +52,26 @@ public class TranslatorMod implements ClientModInitializer {
     private static void registerBuiltinConfigEntries() {
         TranslatorConfigRegisterEvent.EVENT.register((eb, category, translator) -> {
             if (translator instanceof BaiduTranslator b) {
-                category.addEntry(eb.startStrField(Text.literal("AppId"), b.getAppId())
+                category.addEntry(eb.startStrField(Component.literal("AppId"), b.getAppId())
                         .setDefaultValue("").setSaveConsumer(b::setAppId).build());
-                category.addEntry(eb.startStrField(Text.literal("AppKey"), b.getAppKey())
+                category.addEntry(eb.startStrField(Component.literal("AppKey"), b.getAppKey())
                         .setDefaultValue("").setSaveConsumer(b::setAppKey).build());
-                category.addEntry(eb.startIntField(Text.literal("QPS"), b.getQPS())
+                category.addEntry(eb.startIntField(Component.literal("QPS"), b.getQPS())
                         .setDefaultValue(1).setMin(1).setMax(50).setSaveConsumer(b::setQPS).build());
             } else if (translator instanceof YouDaoTranslator y) {
-                category.addEntry(eb.startStrField(Text.literal("AppKey"), y.getAppId())
+                category.addEntry(eb.startStrField(Component.literal("AppKey"), y.getAppId())
                         .setDefaultValue("").setSaveConsumer(y::setAppId).build());
-                category.addEntry(eb.startStrField(Text.literal("AppSecret"), y.getAppKey())
+                category.addEntry(eb.startStrField(Component.literal("AppSecret"), y.getAppKey())
                         .setDefaultValue("").setSaveConsumer(y::setAppKey).build());
-                category.addEntry(eb.startIntField(Text.literal("QPS"), y.getQPS())
+                category.addEntry(eb.startIntField(Component.literal("QPS"), y.getQPS())
                         .setDefaultValue(1).setMin(1).setMax(50).setSaveConsumer(y::setQPS).build());
             } else if (translator instanceof OpenAITranslator o) {
-                category.addEntry(eb.startStrField(Text.literal("Model"), o.getModel())
+                category.addEntry(eb.startStrField(Component.literal("Model"), o.getModel())
                         .setDefaultValue("").setSaveConsumer(o::setModel).build());
-                category.addEntry(eb.startStrField(Text.literal("URL"), o.getUrl())
+                category.addEntry(eb.startStrField(Component.literal("URL"), o.getUrl())
                         .setDefaultValue("https://api.openai.com/v1/chat/completions")
                         .setSaveConsumer(o::setUrl).build());
-                category.addEntry(eb.startStrField(Text.literal("API Key"), o.getApiKey())
+                category.addEntry(eb.startStrField(Component.literal("API Key"), o.getApiKey())
                         .setDefaultValue("").setSaveConsumer(o::setApiKey).build());
             }
         });
