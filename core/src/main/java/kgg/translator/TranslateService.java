@@ -80,6 +80,13 @@ public class TranslateService {
     }
 
     /**
+     * 统一翻译入口（异步，指定语言方向）。
+     */
+    public static CompletableFuture<String> translate(String text, String from, String to, String source) {
+        return translate(new TextKey(text, from, to, source), true).future;
+    }
+
+    /**
      * 立即返回结果（同步兜底）。
      */
     public static String translateImmediately(String text, String source, Consumer<String> onReady) {
@@ -94,9 +101,9 @@ public class TranslateService {
             entry.callback = onReady;
         }
         if (entry.future.isDone() && !entry.future.isCompletedExceptionally()) {
-            String result = entry.future.getNow(text);
-            onReady.accept(result);
-            return result;
+            // 结果已就绪，直接通过返回值传递，无需触发 callback。
+            // callback 仅在「本次返回原文，后续异步翻译完成」时才应触发，用于通知调用方刷新 UI。
+            return entry.future.getNow(text);
         }
         return text;
     }
@@ -123,14 +130,22 @@ public class TranslateService {
             MaskedResult masked = mask(key.text);
             TextKey maskedKey = new TextKey(masked.maskedText(), key.from, key.to, key.source);
 
-            return TaskEntry.of(translate(maskedKey, false).future.thenCompose(translatedTemplate -> {
+            CompletableFuture<String> composedFuture = translate(maskedKey, false).future.thenCompose(translatedTemplate -> {
                 try {
                     return CompletableFuture.completedFuture(restore(translatedTemplate, masked.elements()));
                 } catch (Exception e) {
                     LOGGER.warn("模板还原失败，回退全量翻译: {}", key.text);
                     return translate(key, false).future;
                 }
-            }));
+            });
+            TaskEntry entry = TaskEntry.of(composedFuture);
+            // 当还原后的结果就绪时，触发 translateImmediately 设置的 callback（用于通知调用方刷新）
+            composedFuture.whenComplete((result, ex) -> {
+                if (ex == null && result != null && entry.callback != null) {
+                    entry.callback.accept(result);
+                }
+            });
+            return entry;
         }
 
         return PENDING_TASKS.computeIfAbsent(key, k -> {

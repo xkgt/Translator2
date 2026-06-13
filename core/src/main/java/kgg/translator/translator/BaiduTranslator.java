@@ -4,7 +4,7 @@ import com.google.common.hash.Hashing;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import kgg.translator.exception.TranslateException;
+import kgg.translator.exception.ErrorCodeException;
 import kgg.translator.ocrtrans.ResRegion;
 import kgg.translator.util.RequestUtil;
 
@@ -82,7 +82,7 @@ public class BaiduTranslator extends Translator {
 
         JsonElement errorCode = object.get("error_code");
         if (errorCode != null && errorCode.getAsInt() != 0) {
-            throw new TranslateException("百度翻译错误(" + errorCode.getAsString() + ")");
+            throw new ErrorCodeException("baidu", errorCode.getAsString());
         }
 
         StringJoiner joiner = new StringJoiner("\n");
@@ -114,7 +114,7 @@ public class BaiduTranslator extends Translator {
 
         JsonElement errorCode = object.get("error_code");
         if (errorCode != null && errorCode.getAsInt() != 0) {
-            throw new TranslateException("百度OCR错误(" + errorCode.getAsString() + ")");
+            throw new ErrorCodeException("baidu", errorCode.getAsString());
         }
 
         return object.getAsJsonObject("data").getAsJsonArray("content").asList().stream()

@@ -54,15 +54,13 @@ subprojects {
             destinationDirectory = file("${rootProject.buildDir}/lib")
         }
 
-        // 配置remapJar打包core的代码和资源
+        // 配置remapJar打包core的代码
         // remapJar由fabric-loom插件提供，通过tasks.matching延迟配置避免任务不存在时报错
         tasks.matching { it.name == 'remapJar' }.configureEach {
             // 确保core先编译完成
             dependsOn project(':core').tasks.named('classes')
-            // 将core的编译产物（classes + resources）合并到当前子项目的jar中
-            // core是纯Java库（无Minecraft依赖），类名不涉及intermediary映射，
-            // remapJar会原样打包这些类
-            from(project(':core').sourceSets.main.output)
+            // 仅合并core的类文件（资源已通过sourceSets注入processResources，无需重复包含）
+            from(project(':core').sourceSets.main.output.classesDirs)
         }
     }
 }

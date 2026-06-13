@@ -17,7 +17,7 @@ public class ConfigUtil {
 
     public static void save(File file, JsonObject object) throws IOException {
         String content = object.toString();
-        try (FileWriter writer = new FileWriter(file)) {
+        try (OutputStreamWriter writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
             writer.write(content);
         }
     }

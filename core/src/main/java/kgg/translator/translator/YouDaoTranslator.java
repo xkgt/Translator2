@@ -4,7 +4,7 @@ import com.google.common.hash.Hashing;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import kgg.translator.exception.TranslateException;
+import kgg.translator.exception.ErrorCodeException;
 import kgg.translator.ocrtrans.ResRegion;
 import kgg.translator.util.RequestUtil;
 
@@ -74,7 +74,7 @@ public class YouDaoTranslator extends Translator {
 
         int errorCode = Integer.parseInt(object.get("errorCode").getAsString());
         if (errorCode != 0) {
-            throw new TranslateException("有道翻译错误(" + errorCode + ")");
+            throw new ErrorCodeException("youdao", String.valueOf(errorCode));
         }
 
         return object.get("translation").getAsString();
@@ -91,7 +91,7 @@ public class YouDaoTranslator extends Translator {
 
         int errorCode = Integer.parseInt(object.get("errorCode").getAsString());
         if (errorCode != 0) {
-            throw new TranslateException("有道OCR错误(" + errorCode + ")");
+            throw new ErrorCodeException("youdao", String.valueOf(errorCode));
         }
 
         return object.getAsJsonArray("resRegions").asList().stream()

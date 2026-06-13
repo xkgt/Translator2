@@ -33,8 +33,9 @@ public abstract class TextDisplayEntityMixin extends DisplayEntity {
             translated = TranslateOptions.autoEntityName.getValue();
             updated = true;
         }
-        if (TranslateOptions.inRange(getPos())) {
-            inRange = TranslateOptions.inRange(getPos());
+        boolean currentInRange = TranslateOptions.inRange(getPos());
+        if (inRange != currentInRange) {
+            inRange = currentInRange;
             updated = true;
         }
 

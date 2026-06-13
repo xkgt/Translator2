@@ -128,6 +128,7 @@ public class ChatHandler {
                 // 自动翻译时
                 text.append(" ").append(resultText);
             }
+            translatingTexts.remove(text);
             MinecraftClient.getInstance().execute(ChatHandler::refresh);
         });
     }

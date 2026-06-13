@@ -165,7 +165,9 @@ public class TranslatorConfig {
                 try (InputStream in = TranslatorConfig.class.getClassLoader().getResourceAsStream(name)) {
                     if (in != null) {
                         file.getParentFile().mkdirs();
-                        IOUtils.copy(in, new FileOutputStream(file));
+                        try (FileOutputStream fos = new FileOutputStream(file)) {
+                            IOUtils.copy(in, fos);
+                        }
                         LOGGER.info("Created default config: {}", name);
                     }
                 }
@@ -184,6 +186,8 @@ public class TranslatorConfig {
     public static void writeFile(String name, String content) throws IOException {
         File file = new File("config/translator/" + name);
         file.getParentFile().mkdirs();
-        IOUtils.write(content, new FileOutputStream(file), StandardCharsets.UTF_8);
+        try (FileOutputStream fos = new FileOutputStream(file)) {
+            IOUtils.write(content, fos, StandardCharsets.UTF_8);
+        }
     }
 }

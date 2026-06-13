@@ -137,7 +137,7 @@ public class ModMenuApiImpl implements ModMenuApi {
                 category.addEntry(eb.startStrField(Text.translatable("translator.modmenu.model"), o.getModel())
                         .setDefaultValue("").setSaveConsumer(o::setModel).build());
                 category.addEntry(eb.startStrField(Text.translatable("translator.modmenu.url"), o.getUrl())
-                        .setDefaultValue("https://api.openai.com/v1/chat/completions")
+                        .setDefaultValue("https://api.openai.com/v1")
                         .setSaveConsumer(o::setUrl).build());
                 category.addEntry(eb.startStrField(Text.translatable("translator.modmenu.apikey"), SECRET_MASK)
                         .setDefaultValue("").setSaveConsumer(v -> { if (!SECRET_MASK.equals(v)) o.setApiKey(v); }).build());
