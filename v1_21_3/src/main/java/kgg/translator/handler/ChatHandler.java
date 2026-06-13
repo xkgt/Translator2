@@ -39,7 +39,6 @@ public class ChatHandler {
             if (message.content() instanceof MutableText text) {
                 addTip(text);
             }
-//            }
         }
         refresh();
     }

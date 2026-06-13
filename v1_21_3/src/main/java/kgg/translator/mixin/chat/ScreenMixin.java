@@ -8,7 +8,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(Screen.class)
 public class ScreenMixin {
-
     /**
      * 在遇到奇怪的点击操作时，查看是不是翻译操作
      */

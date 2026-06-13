@@ -12,7 +12,6 @@
     "world.TextDisplayEntityMixin"
   ],
   "client": [
-    "DrawContextMixinScreenText",
     "hud.BossBarHudMixin",
     "chat.ChatHudMixin",
     "hud.ChatScreenMixin",

@@ -18,11 +18,27 @@ subprojects {
         maven { url "https://maven.shedaniel.me/" }
         maven { url "https://maven.terraformersmc.com/releases/" }
     }
-    
+
     if (it.name != 'core') {
         dependencies {
             // 只依赖core编译后的代码，不传递core的Minecraft/Fabric依赖
             implementation project(path: ':core', configuration: 'default')
+        }
+
+        // 全局 jar 命名：{modname}-{mcversion}-{modversion}.jar
+        def modName = project.archives_base_name
+        def mcVersion = project.minecraft_version
+        def modVersion = project.mod_version
+
+        tasks.named('jar') {
+            archiveFileName = "${modName}-${mcVersion}-${modVersion}.jar"
+            destinationDirectory = file("${rootProject.buildDir}/lib")
+        }
+
+        // remapJar 命名与输出路径：{modname}-{mcversion}-{modversion}.jar
+        tasks.matching { it.name == 'remapJar' }.configureEach {
+            archiveFileName = "${modName}-${mcVersion}-${modVersion}.jar"
+            destinationDirectory = file("${rootProject.buildDir}/lib")
         }
 
         // 配置remapJar打包core的代码和资源
@@ -31,8 +47,8 @@ subprojects {
             // 确保core先编译完成
             dependsOn project(':core').tasks.named('classes')
             // 将core的编译产物（classes + resources）合并到当前子项目的jar中
-            // core使用compileOnly依赖Minecraft，其classes为intermediary命名空间，
-            // 与当前子项目一致，remapJar会统一将intermediary→named完成映射
+            // core是纯Java库（无Minecraft依赖），类名不涉及intermediary映射，
+            // remapJar会原样打包这些类
             from(project(':core').sourceSets.main.output)
         }
     }

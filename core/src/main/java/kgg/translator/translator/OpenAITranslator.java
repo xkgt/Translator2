@@ -7,8 +7,6 @@ import com.google.gson.JsonParser;
 import kgg.translator.TranslatorConfig;
 import kgg.translator.exception.TranslateException;
 import kgg.translator.util.RequestUtil;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.util.Strings;
 
 import java.io.IOException;
@@ -19,12 +17,13 @@ import java.net.http.HttpResponse;
 
 
 public class OpenAITranslator extends Translator {
-    private static final Logger LOGGER = LogManager.getLogger(OpenAITranslator.class);
     private static final Gson gson = new Gson();
 
     private String model = "";
     private String url = "";
     private String apiKey = "";
+    private int qps = 4;
+    private boolean enableThinking = false;
 
 
     @Override
@@ -55,7 +54,7 @@ public class OpenAITranslator extends Translator {
         String body = buildBody(messages);
 
         HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
-            .uri(URI.create(url))
+            .uri(URI.create(url + "/chat/completions"))
             .header("Content-Type", "application/json")
             .timeout(java.time.Duration.ofSeconds(30))
             .POST(HttpRequest.BodyPublishers.ofString(body));
@@ -66,8 +65,6 @@ public class OpenAITranslator extends Translator {
         }
 
         HttpRequest request = requestBuilder.build();
-
-        LOGGER.debug("发送LLM翻译请求: {} -> {}", from, to);
 
         HttpResponse<String> response;
         try {
@@ -84,8 +81,6 @@ public class OpenAITranslator extends Translator {
             sb.append("响应头:\n");
             response.headers().map().forEach((k, v) -> sb.append("  ").append(k).append(": ").append(v).append("\n"));
             sb.append("响应体:\n").append(response.body());
-
-            LOGGER.error(sb.toString());
             throw new TranslateException("API请求失败: HTTP " + response.statusCode() + response.body());
         }
 
@@ -94,11 +89,9 @@ public class OpenAITranslator extends Translator {
         String translatedText = parseResponse(resp);
 
         if (translatedText.isEmpty()) {
-            LOGGER.warn("LLM返回空翻译结果，返回原文");
-            return text;
+            throw new TranslateException("LLM返回空结果");
         }
 
-        LOGGER.debug("LLM翻译成功: {} -> {}", text, translatedText);
         return translatedText;
     }
 
@@ -128,7 +121,6 @@ public class OpenAITranslator extends Translator {
             if (e instanceof TranslateException) {
                 throw (TranslateException) e;
             }
-            LOGGER.error("解析LLM响应失败: {}", body, e);
             throw new TranslateException("解析响应失败: " + e.getMessage());
         }
     }
@@ -142,6 +134,8 @@ public class OpenAITranslator extends Translator {
         requestBody.add("messages", messages);
         requestBody.addProperty("stream", false);
         requestBody.addProperty("temperature", 0);
+        requestBody.addProperty("reasoning_effort", "low");
+        requestBody.addProperty("enable_thinking", enableThinking);
         return gson.toJson(requestBody);
     }
 
@@ -161,6 +155,8 @@ public class OpenAITranslator extends Translator {
         if (object.has("model")) model = object.get("model").getAsString();
         if (object.has("url")) url = object.get("url").getAsString();
         if (object.has("apiKey")) apiKey = object.get("apiKey").getAsString();
+        if (object.has("qps")) qps = object.get("qps").getAsInt();
+        if (object.has("enableThinking")) enableThinking = object.get("enableThinking").getAsBoolean();
     }
 
     @Override
@@ -169,11 +165,13 @@ public class OpenAITranslator extends Translator {
         object.addProperty("model", model);
         object.addProperty("url", url);
         object.addProperty("apiKey", apiKey);
+        object.addProperty("qps", qps);
+        object.addProperty("enableThinking", enableThinking);
     }
 
     @Override
     public int getQPS() {
-        return 4;
+        return qps;
     }
 
     // ==================== getter / setter ====================
@@ -182,6 +180,12 @@ public class OpenAITranslator extends Translator {
     public String getUrl() { return url; }
     public String getApiKey() { return apiKey; }
     public void setModel(String model) { this.model = model; }
-    public void setUrl(String url) { this.url = url; }
+    public void setUrl(String url) {
+        if (url.endsWith("/")) url = url.substring(0, url.length() - 1);
+        this.url = url;
+    }
     public void setApiKey(String apiKey) { this.apiKey = apiKey; }
+    public void setQPS(int qps) { this.qps = qps; }
+    public boolean isEnableThinking() { return enableThinking; }
+    public void setEnableThinking(boolean enableThinking) { this.enableThinking = enableThinking; }
 }

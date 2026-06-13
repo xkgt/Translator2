@@ -34,16 +34,6 @@ public class TranslateConfigCommand {
                                     return queryLanguage(context);
                                 }))));
 
-        // /trans-config translator
-//        LiteralArgumentBuilder<FabricClientCommandSource> selectNode = ClientCommandManager.literal("translator")
-//            .executes(TranslateConfigCommand::queryTranslator);
-//        selectNode.then(ClientCommandManager.argument("translator", TranslatorArgumentType.translator())
-//            .executes(context -> {
-//                Translator translator = TranslatorArgumentType.getTranslator(context, "translator");
-//                return selectTranslator(context, translator);
-//            }));
-//        root.then(selectNode);
-
         // /trans-config clearcache
         // /trans-config clearcache failed
         root.then(ClientCommandManager.literal("clearcache")
@@ -80,8 +70,8 @@ public class TranslateConfigCommand {
                 return 0;
             }));
 
-        // /trans-config chat-format
-        root.then(ClientCommandManager.literal("chat-format")
+        // /trans-config chatformat
+        root.then(ClientCommandManager.literal("chatformat")
             .then(ClientCommandManager.argument("format", ChatFormatArgumentType.chatFormat())
                 .executes(context -> {
                     TranslatorConfig.format = ChatFormatArgumentType.getChatFormat(context, "format");
@@ -97,16 +87,6 @@ public class TranslateConfigCommand {
         dispatcher.register(root);
     }
 
-//    private static int selectTranslator(CommandContext<FabricClientCommandSource> context, Translator translator) {
-//        boolean b = TranslatorManager.setTranslator(translator);
-//        TranslatorConfig.saveConfig();
-//        int a = queryTranslator(context);
-//        if (!b) {
-//            context.getSource().sendError(Text.translatable("commands.transconfig.querytranslator.unsupported", translator));
-//        }
-//        return a;
-//    }
-
     private static int queryLanguage(CommandContext<FabricClientCommandSource> context) {
         String from = Text.translatable("language."+TranslatorConfig.from).getString();
         if (from.equals("language."+TranslatorConfig.from)) {
@@ -121,17 +101,4 @@ public class TranslateConfigCommand {
         context.getSource().sendFeedback(message);
         return 0;
     }
-
-//    private static int queryTranslator(CommandContext<FabricClientCommandSource> context) {
-//        Translator translator = TranslatorManager.getCurrent();
-//        Text message = Text.translatable("commands.transconfig.querytranslator", translator);
-//        context.getSource().sendFeedback(message);
-//        if (translator.isConfigured()) {
-//            message = Text.translatable("commands.transconfig.querytranslator.configed", translator).withColor(0x00ff00);
-//        } else {
-//            message = Text.translatable("commands.transconfig.querytranslator.unconfiged", translator).withColor(0xff0000);
-//        }
-//        context.getSource().sendFeedback(message);
-//        return 0;
-//    }
 }

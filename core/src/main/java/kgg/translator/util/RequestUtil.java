@@ -1,32 +1,51 @@
 package kgg.translator.util;
 
-import com.mojang.authlib.HttpAuthenticationService;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URI;
-import java.net.URL;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.StringJoiner;
 import java.util.UUID;
 
 public class RequestUtil {
     private static final HttpClient CLIENT = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
 
     /**
+     * 将参数 Map 编码为 URL query 字符串。
+     */
+    private static String buildQuery(Map<String, Object> params) {
+        StringJoiner joiner = new StringJoiner("&");
+        for (Map.Entry<String, Object> entry : params.entrySet()) {
+            joiner.add(URLEncoder.encode(entry.getKey(), StandardCharsets.UTF_8)
+                    + "=" + URLEncoder.encode(String.valueOf(entry.getValue()), StandardCharsets.UTF_8));
+        }
+        return joiner.toString();
+    }
+
+    /**
+     * 拼接 URL 和 query 字符串。
+     */
+    private static String concatenateURL(String url, String query) {
+        return url.contains("?") ? url + "&" + query : url + "?" + query;
+    }
+
+    /**
      * 用get方法请求
      */
     public static String get(String url, Map<String, Object> params) throws IOException {
-        URI uri = URI.create(HttpAuthenticationService.concatenateURL(new URL(url), HttpAuthenticationService.buildQuery(params)).toString());
+        String query = buildQuery(params);
+        URI uri = URI.create(concatenateURL(url, query));
         HttpRequest request = HttpRequest.newBuilder(uri).GET().build();
         return send(request, HttpResponse.BodyHandlers.ofString()).body();
     }
 
     public static String form(String url, Map<String, Object> params) throws IOException {
-        String requestBody = HttpAuthenticationService.buildQuery(params);
+        String requestBody = buildQuery(params);
         URI uri = URI.create(url);
         HttpRequest.Builder requestBuilder = HttpRequest.newBuilder(uri)
                 .header("Content-Type", "application/x-www-form-urlencoded")
@@ -39,7 +58,8 @@ public class RequestUtil {
      * 附带文件
      */
     public static String fromData(String url, Map<String, Object> params, byte[] fileData, String name) throws IOException {
-        URI uri = URI.create(HttpAuthenticationService.concatenateURL(new URL(url), HttpAuthenticationService.buildQuery(params)).toString());
+        String query = buildQuery(params);
+        URI uri = URI.create(concatenateURL(url, query));
         // 构建请求体
         String boundary = UUID.randomUUID().toString();
         ByteArrayOutputStream bodyOutputStream = new ByteArrayOutputStream();

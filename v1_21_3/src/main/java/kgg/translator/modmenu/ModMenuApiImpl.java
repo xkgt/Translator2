@@ -140,6 +140,10 @@ public class ModMenuApiImpl implements ModMenuApi {
                         .setSaveConsumer(o::setUrl).build());
                 category.addEntry(eb.startStrField(Text.literal("API Key"), o.getApiKey())
                         .setDefaultValue("").setSaveConsumer(o::setApiKey).build());
+                category.addEntry(eb.startIntField(Text.literal("QPS"), o.getQPS())
+                        .setDefaultValue(4).setMin(1).setMax(50).setSaveConsumer(o::setQPS).build());
+                category.addEntry(eb.startBooleanToggle(Text.literal("启用思考"), o.isEnableThinking())
+                        .setDefaultValue(false).setSaveConsumer(o::setEnableThinking).build());
             }
         });
     }
