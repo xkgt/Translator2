@@ -25,6 +25,19 @@ subprojects {
             implementation project(path: ':core', configuration: 'default')
         }
 
+        // 将core的资源目录加入版本模块的源码集，资源走正常 processResources → jar → remapJar 流水线
+        sourceSets {
+            main {
+                resources {
+                    srcDir project(':core').file('src/main/resources')
+                }
+            }
+        }
+        // 安全网：版本模块的资源优先，core的作为补充（防止迁移期重复报错）
+        processResources {
+            duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        }
+
         // 全局 jar 命名：{modname}-{mcversion}-{modversion}.jar
         def modName = project.archives_base_name
         def mcVersion = project.minecraft_version

@@ -154,9 +154,9 @@ public class TranslateService {
 
     private static CompletableFuture<String> translateScheduled(String text, String from, String to, String source) {
         return CompletableFuture.supplyAsync(() -> {
-            // TranslatorManager 没有任何翻译器实例，立即报错
-            if (TranslatorManager.getTranslators().isEmpty()) {
-                LOGGER.warn("No available translator (no translators registered), returning original: '{}'", text);
+            // 没有可用翻译器（未注册 / 未配置 / 未启用），立即报错，避免 take() 永久阻塞
+            if (!TranslatorManager.isAvailable()) {
+                LOGGER.warn("No available translator, returning original: '{}'", text);
                 throw new CompletionException(new NoTranslatorException());
             }
             Token token = null;

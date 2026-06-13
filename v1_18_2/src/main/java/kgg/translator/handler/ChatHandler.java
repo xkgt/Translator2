@@ -47,9 +47,9 @@ public class ChatHandler {
         if (translatingTexts.contains(text)) {
             text.append(" ").append(TRANSLATING_TIP);
         } else if (getTranslateClickEvent(text) == null) {
-            text.append(" ").append(new LiteralText("[翻译]").setStyle(Style.EMPTY
+            text.append(" ").append(new TranslatableText("translator.chat.translate").setStyle(Style.EMPTY
                 .withColor(TextColor.fromRgb(65522))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText("点击翻译")))
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TranslatableText("translator.chat.translate.hover")))
                 .withClickEvent(new TranslateClickEvent(text))
                 .withInsertion(text.getString())));
         }
@@ -70,7 +70,6 @@ public class ChatHandler {
 
     public static void handleNewMessage(BaseText text) {
         if (CoreOptions.INSTANCE.autoChat) {  // 如果是自动翻译则处理
-            LOGGER.debug("Chat auto-translate triggered");
             translate(text, false);
         } else if (CoreOptions.INSTANCE.chatTip) {
             if (MinecraftClient.getInstance().currentScreen instanceof ChatScreen) {
@@ -79,7 +78,7 @@ public class ChatHandler {
         }
     }
 
-    private static final Text TRANSLATING_TIP = new LiteralText("[翻译中]")
+    private static final Text TRANSLATING_TIP = new TranslatableText("translator.chat.translating")
         .setStyle(Style.EMPTY
             .withColor(TextColor.fromRgb(2259711))
             .withClickEvent(new TranslateClickEvent(null, true)));
@@ -129,7 +128,7 @@ public class ChatHandler {
         });
     }
 
-    private static final HoverEvent TRANSLATE_HOVER_EVENT = new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText("点击重新翻译"));
+    private static final HoverEvent TRANSLATE_HOVER_EVENT = new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TranslatableText("translator.chat.retranslate.hover"));
 
     private static Text createErrorText(String err, BaseText originalText, String original) {
         if (originalText == null) {

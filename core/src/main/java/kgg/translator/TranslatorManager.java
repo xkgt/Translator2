@@ -95,6 +95,18 @@ public class TranslatorManager {
         return Collections.unmodifiableList(translators);
     }
 
+    /**
+     * 是否有可用的翻译器（已配置且已启用）。
+     */
+    public static boolean isAvailable() {
+        for (Translator t : translators) {
+            if (t.isConfigured() && t.isEnabled()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // ==================== 翻译辅助方法 ====================
 
     /**

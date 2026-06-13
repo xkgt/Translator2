@@ -16,7 +16,6 @@ import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -25,6 +24,7 @@ import java.util.*;
 
 public class ModMenuApiImpl implements ModMenuApi {
     private static final Logger LOGGER = LogManager.getLogger(ModMenuApiImpl.class);
+    private static final String SECRET_MASK = "*****";
 
     static {
         registerBuiltinConfigEntries();
@@ -79,7 +79,7 @@ public class ModMenuApiImpl implements ModMenuApi {
         builder.setAfterInitConsumer(screen -> screen.addDrawableChild(
                 new ButtonWidget(
                         screen.width - 50, screen.height - 28, 40, 20,
-                        new LiteralText("添加"),
+                        new TranslatableText("translator.modmenu.add"),
                         btn -> {
                             if (screen.client != null) {
                                 screen.client.setScreen(new AddTranslatorScreen(parent));
@@ -102,15 +102,15 @@ public class ModMenuApiImpl implements ModMenuApi {
                     new LiteralText("──────── " + t.getName() + " ────────")
             ).build());
             // 启用标记
-            category.addEntry(eb.startBooleanToggle(new LiteralText("启用"), t.isEnabled())
+            category.addEntry(eb.startBooleanToggle(new TranslatableText("translator.modmenu.enabled"), t.isEnabled())
                     .setSaveConsumer(v -> t.setEnabled(v)).build());
             // 删除按钮
-            category.addEntry(eb.startBooleanToggle(new LiteralText("删除"), false)
+            category.addEntry(eb.startBooleanToggle(new TranslatableText("translator.modmenu.delete"), false)
                     .setSaveConsumer(v -> {
                         if (v) deleteSet.add(t);
                         else deleteSet.remove(t);
                     })
-                    .setTooltip(new LiteralText("保存时删除此翻译器"))
+                    .setTooltip(new TranslatableText("translator.modmenu.delete.tooltip"))
                     .build());
             // 通过事件注入类型特定字段（saveConsumer直接修改live实例）
             TranslatorConfigRegisterEvent.EVENT.invoker().registerConfig(eb, category, t);
@@ -122,31 +122,31 @@ public class ModMenuApiImpl implements ModMenuApi {
     private static void registerBuiltinConfigEntries() {
         TranslatorConfigRegisterEvent.EVENT.register((eb, category, translator) -> {
             if (translator instanceof BaiduTranslator b) {
-                category.addEntry(eb.startStrField(new LiteralText("AppId"), b.getAppId())
+                category.addEntry(eb.startStrField(new TranslatableText("translator.modmenu.appid"), b.getAppId())
                         .setDefaultValue("").setSaveConsumer(b::setAppId).build());
-                category.addEntry(eb.startStrField(new LiteralText("AppKey"), b.getAppKey())
-                        .setDefaultValue("").setSaveConsumer(b::setAppKey).build());
-                category.addEntry(eb.startIntField(new LiteralText("QPS"), b.getQPS())
+                category.addEntry(eb.startStrField(new TranslatableText("translator.modmenu.appkey"), SECRET_MASK)
+                        .setDefaultValue("").setSaveConsumer(v -> { if (!SECRET_MASK.equals(v)) b.setAppKey(v); }).build());
+                category.addEntry(eb.startIntField(new TranslatableText("translator.modmenu.qps"), b.getQPS())
                         .setDefaultValue(1).setMin(1).setMax(50).setSaveConsumer(b::setQPS).build());
             } else if (translator instanceof YouDaoTranslator y) {
-                category.addEntry(eb.startStrField(new LiteralText("AppKey"), y.getAppId())
+                category.addEntry(eb.startStrField(new TranslatableText("translator.modmenu.appkey"), y.getAppId())
                         .setDefaultValue("").setSaveConsumer(y::setAppId).build());
-                category.addEntry(eb.startStrField(new LiteralText("AppSecret"), y.getAppKey())
-                        .setDefaultValue("").setSaveConsumer(y::setAppKey).build());
-                category.addEntry(eb.startIntField(new LiteralText("QPS"), y.getQPS())
+                category.addEntry(eb.startStrField(new TranslatableText("translator.modmenu.appsecret"), SECRET_MASK)
+                        .setDefaultValue("").setSaveConsumer(v -> { if (!SECRET_MASK.equals(v)) y.setAppKey(v); }).build());
+                category.addEntry(eb.startIntField(new TranslatableText("translator.modmenu.qps"), y.getQPS())
                         .setDefaultValue(1).setMin(1).setMax(50).setSaveConsumer(y::setQPS).build());
             } else if (translator instanceof OpenAITranslator o) {
-                category.addEntry(eb.startStrField(new LiteralText("Model"), o.getModel())
+                category.addEntry(eb.startStrField(new TranslatableText("translator.modmenu.model"), o.getModel())
                         .setDefaultValue("").setSaveConsumer(o::setModel).build());
-                category.addEntry(eb.startStrField(new LiteralText("URL"), o.getUrl())
+                category.addEntry(eb.startStrField(new TranslatableText("translator.modmenu.url"), o.getUrl())
                         .setDefaultValue("https://api.openai.com/v1/chat/completions")
                         .setSaveConsumer(o::setUrl).build());
-                category.addEntry(eb.startStrField(new LiteralText("API Key"), o.getApiKey())
-                        .setDefaultValue("").setSaveConsumer(o::setApiKey).build());
-                category.addEntry(eb.startIntField(new LiteralText("QPS"), o.getQPS())
+                category.addEntry(eb.startStrField(new TranslatableText("translator.modmenu.apikey"), SECRET_MASK)
+                        .setDefaultValue("").setSaveConsumer(v -> { if (!SECRET_MASK.equals(v)) o.setApiKey(v); }).build());
+                category.addEntry(eb.startIntField(new TranslatableText("translator.modmenu.qps"), o.getQPS())
                         .setDefaultValue(4).setMin(1).setMax(50).setSaveConsumer(o::setQPS).build());
-                category.addEntry(eb.startBooleanToggle(new LiteralText("启用思考"), o.isEnableThinking())
-                        .setDefaultValue(false).setSaveConsumer(o::setEnableThinking).build());
+                category.addEntry(eb.startBooleanToggle(new TranslatableText("translator.modmenu.enable_thinking"), o.isEnableThinking())
+                        .setDefaultValue(false).setTooltip(new TranslatableText("translator.modmenu.enable_thinking.desc")).setSaveConsumer(o::setEnableThinking).build());
             }
         });
     }

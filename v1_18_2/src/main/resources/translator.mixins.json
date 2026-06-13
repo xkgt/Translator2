@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "kgg.translator.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+  ],
+  "client": [
+    "DrawContextMixinTooltip",
+    "chat.ChatHudMixin",
+    "chat.ScreenMixin",
+    "hud.BossBarHudMixin",
+    "hud.ChatScreenMixin",
+    "hud.InGameHudForScoreboardMixin",
+    "screen.BookEditScreenMixin",
+    "screen.BookScreenMixin",
+    "world.EntityRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

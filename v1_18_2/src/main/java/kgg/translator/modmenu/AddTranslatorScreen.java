@@ -3,17 +3,16 @@ package kgg.translator.modmenu;
 import kgg.translator.TranslatorConfig;
 import kgg.translator.TranslatorManager;
 import kgg.translator.translator.Translator;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public class AddTranslatorScreen extends Screen {
     private final Screen parent;
 
     public AddTranslatorScreen(Screen parent) {
-        super(new LiteralText("添加翻译器"));
+        super(new TranslatableText("translator.modmenu.add_translator"));
         this.parent = parent;
     }
 
@@ -38,7 +37,7 @@ public class AddTranslatorScreen extends Screen {
 
         this.addDrawableChild(new ButtonWidget(
                 centerX - 100, startY + i * 24 + 8, 200, 20,
-                new LiteralText("取消"),
+                new TranslatableText("translator.modmenu.cancel"),
                 btn -> close()
         ));
     }

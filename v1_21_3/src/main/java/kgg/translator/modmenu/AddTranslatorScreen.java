@@ -11,7 +11,7 @@ public class AddTranslatorScreen extends Screen {
     private final Screen parent;
 
     public AddTranslatorScreen(Screen parent) {
-        super(Text.literal("添加翻译器"));
+        super(Text.translatable("translator.modmenu.add_translator"));
         this.parent = parent;
     }
 
@@ -34,7 +34,7 @@ public class AddTranslatorScreen extends Screen {
         }
 
         this.addDrawableChild(ButtonWidget.builder(
-                Text.literal("取消"),
+                Text.translatable("translator.modmenu.cancel"),
                 btn -> close()
         ).dimensions(centerX - 100, startY + i * 24 + 8, 200, 20).build());
     }
