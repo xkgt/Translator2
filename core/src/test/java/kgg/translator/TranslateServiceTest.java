@@ -24,7 +24,7 @@ class TranslateServiceTest {
                 "en_us": "en"
               },
               "regex": {
-                "zh_cn": "[\\\\u4e00-\\\\u9fa5]",
+                "zh_cn": "^[\\\\u4e00-\\\\u9fa5\\\\s\\\\d\\\\p{P}\\\\p{S}]+$",
                 "en_us": "^[a-zA-Z0-9\\\\s\\\\W_]+$"
               },
               "translator": {}
@@ -76,9 +76,14 @@ class TranslateServiceTest {
 
     @Test
     void testNotTranslatableTargetLangPredicate() {
-        // zh_cn 的 predicate 检测是否包含中文字符
-        // 目标语言是 zh_cn，如果文本已经包含中文，predicate返回true，不需要翻译
+        // zh_cn 的 predicate 使用全量匹配，只有整个文本都是中文/数字/符号才判定为不需要翻译
         assertTrue(TranslateService.notTranslatable("你好世界"));
+    }
+
+    @Test
+    void testTranslatableMixedChineseEnglish() {
+        // 中英混合文本应该需要翻译（旧逻辑会误判为不需要翻译）
+        assertFalse(TranslateService.notTranslatable("你好 Hello World"));
     }
 
     @Test

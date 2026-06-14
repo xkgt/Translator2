@@ -49,7 +49,7 @@ public abstract class InGameHudForScoreboardMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/font/TextRenderer;draw(Lnet/minecraft/client/util/math/MatrixStack;Ljava/lang/String;FFI)I"))
     private int translateS(TextRenderer textRenderer, MatrixStack matrices, String s, float x, float y, int color) {
         if (CoreOptions.INSTANCE.autoScoreboard) {
-            s = TranslateService.translateImmediately(s, Source.SCOREBOARD, (t) -> {});
+            s = TranslateService.translateImmediately(s, Source.SCOREBOARD, null);
         }
         textRenderer.draw(matrices, s, x, y, color);
         return color;

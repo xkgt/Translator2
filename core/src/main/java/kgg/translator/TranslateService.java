@@ -97,8 +97,18 @@ public class TranslateService {
         if (HELPER_FUSE.getIfPresent(key) != null) return text;
 
         TaskEntry entry = translate(key, true);
-        if (entry.callback == null) {
-            entry.callback = onReady;
+        if (onReady != null) {
+            if (entry.callback == null) {
+                entry.callback = onReady;
+            } else {
+                // callback 槽位已被其他调用方占用（相同文本的不同UI元素并发请求），
+                // 将本次回调挂载到 future 上，翻译完成后所有调用方都能收到通知。
+                entry.future.whenComplete((result, ex) -> {
+                    if (ex == null && result != null) {
+                        onReady.accept(result);
+                    }
+                });
+            }
         }
         if (entry.future.isDone() && !entry.future.isCompletedExceptionally()) {
             // 结果已就绪，直接通过返回值传递，无需触发 callback。

@@ -23,7 +23,7 @@ class LanguageParserTest {
             "    \"pt\": \"pt\"\n" +
             "  },\n" +
             "  \"regex\": {\n" +
-            "    \"zh_cn\": \"[\\u4e00-\\u9fa5]\",\n" +
+            "    \"zh_cn\": \"^[\\u4e00-\\u9fa5\\\\s\\\\d\\\\p{P}\\\\p{S}]+$\",\n" +
             "    \"en_us\": \"^[a-zA-Z0-9\\\\s\\\\W_]+$\"\n" +
             "  },\n" +
             "  \"translator\": {\n" +
@@ -76,8 +76,10 @@ class LanguageParserTest {
 
         Predicate<String> zhPredicate = LanguageParser.getPredicate("zh_cn");
         assertNotNull(zhPredicate);
-        assertTrue(zhPredicate.test("你好世界"));
-        assertFalse(zhPredicate.test("hello world"));
+        assertTrue(zhPredicate.test("你好世界"));       // 纯中文 → 匹配
+        assertTrue(zhPredicate.test("你好！123"));      // 中文+标点+数字 → 匹配
+        assertFalse(zhPredicate.test("hello world"));  // 纯英文 → 不匹配
+        assertFalse(zhPredicate.test("你好 Hello"));   // 中英混合 → 不匹配（含拉丁字母）
 
         Predicate<String> enPredicate = LanguageParser.getPredicate("en_us");
         assertNotNull(enPredicate);

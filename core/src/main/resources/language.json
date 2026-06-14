@@ -11,7 +11,7 @@
     "pt": "pt"
   },
   "regex": {
-    "zh_cn": "[\\u4e00-\\u9fa5]",
+    "zh_cn": "^[\\u4e00-\\u9fa5\\s\\d\\p{P}\\p{S}]+$",
     "en_us": "^[a-zA-Z0-9\\s\\W_]+$"
   },
   "translator": {
