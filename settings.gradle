@@ -13,5 +13,6 @@ rootProject.name = 'Translator2'
 
 include(":core")
 include(":v1_21_3")
+include(":v1_21_4")
 include(":v1_18_2")
 //include(":v26_1_2")
