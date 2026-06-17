@@ -1,0 +1,26 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "kgg.translator.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "DrawContextMixinTooltip",
+    "chat.ScreenMixin",
+    "screen.BookEditScreenMixin",
+    "world.EntityRendererMixin",
+    "world.SignTextMixin",
+    "world.TextDisplayEntityMixin"
+  ],
+  "client": [
+    "chat.ChatHudMixin",
+    "hud.BossBarHudMixin",
+    "hud.ChatScreenMixin",
+    "hud.InGameHudForScoreboardMixin",
+    "hud.InGameHudForTitleMixin",
+    "screen.BookScreenMixin",
+    "world.SignBlockEntityRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
