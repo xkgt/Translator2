@@ -24,8 +24,11 @@ subprojects {
             // 只依赖core编译后的代码，不传递core的Minecraft/Fabric依赖
             implementation project(path: ':core', configuration: 'default')
         }
+        tasks.matching { it.name == 'runClient' }.configureEach {
+            workingDir = file("${rootProject.projectDir}/run")
+        }
 
-        // 将core的资源目录加入版本模块的源码集，资源走正常 processResources → jar → remapJar 流水线
+                // 将core的资源目录加入版本模块的源码集，资源走正常 processResources → jar → remapJar 流水线
         sourceSets {
             main {
                 resources {
